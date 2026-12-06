@@ -1,0 +1,43 @@
+{
+  "id": "argus-bb",
+  "name": "ARGUS Bug Bounty System",
+  "tagline": "The most comprehensive AI-powered bug bounty hunting system",
+  "description": "ARGUS is a battle-tested bug bounty hunting system built for Claude Code. It includes 30+ vulnerability-specific hunting skills, a deterministic Python engine, 10 slash commands, automated recon scripts, and enterprise target coverage. Blends 681+ disclosed HackerOne report patterns with systematic methodology.",
+  "version": "2.0.0",
+  "author": {
+    "name": "ARGUS Team",
+    "github": "lprasanthkumar7",
+    "url": "https://github.com/lprasanthkumar7/argus-bb"
+  },
+  "categories": ["security", "bug-bounty", "penetration-testing", "recon"],
+  "tags": ["hacking", "bug-bounty", "pentest", "xss", "ssrf", "idor", "sqli", "recon", "enterprise"],
+  "homepage": "https://github.com/lprasanthkumar7/argus-bb",
+  "repository": "https://github.com/lprasanthkumar7/argus-bb",
+  "license": "MIT",
+  "features": [
+    "24 vulnerability class skills (XSS, SSRF, IDOR, SQLi, RCE, and more)",
+    "6 reconnaissance skills (3-layer recon model)",
+    "8 enterprise target skills (M365, Okta, vCenter, SharePoint, VPN, APK)",
+    "6 reporting skills (H1, Bugcrowd, evidence hygiene, severity calibration)",
+    "10 slash commands (/hunt, /recon, /report, /chain, /scope, /triage, /intel, /surface, /memory, /pickup)",
+    "Python engine: scope validation, state persistence, finding verification (0-100 score)",
+    "Shell scripts: automated recon pipeline, secret scanning (18 patterns)",
+    "Wordlists: 200+ parameters, 300+ paths, security headers, subdomain list",
+    "Program templates: scope, memory, claude context",
+    "Report templates: finding template with PoC, evidence, impact"
+  ],
+  "requirements": {
+    "tools": [
+      "subfinder", "httpx", "nuclei", "katana", "ffuf", "amass",
+      "gau", "waybackurls", "sqlmap", "jwt_tool", "LinkFinder", "SecretFinder"
+    ],
+    "python": ">=3.8",
+    "optional": ["subfinder", "assetfinder", "amass", "httpx"]
+  },
+  "stats": {
+    "skills": 30,
+    "commands": 10,
+    "vuln_classes": 24,
+    "enterprise_targets": 8
+  }
+}

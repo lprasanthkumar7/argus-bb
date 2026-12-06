@@ -1,40 +1,61 @@
-# Scope: [PROGRAM NAME]
+# [Program Name] — Scope
 
-## In-Scope Domains
-```
-*.target.com
-api.target.com
-target.com
-```
+## In Scope
 
-## In-Scope IP Ranges
+### Domains / Assets
 ```
-# Add if applicable
+*.example.com
+api.example.com
+admin.example.com
 ```
 
-## Out-of-Scope
+### IP Ranges
 ```
-# List explicitly excluded domains/features
-blog.target.com
-status.target.com
-third-party-service.com
+1.2.3.0/24
 ```
 
-## Reward Structure
-| Severity | Payout Range |
-|----------|-------------|
-| Critical | $X - $Y |
-| High | $X - $Y |
-| Medium | $X - $Y |
-| Low | $X - $Y |
+### Mobile Apps
+```
+iOS: com.example.app (App Store ID: XXXXXXXX)
+Android: com.example.app (Play Store URL)
+```
+
+### APIs
+```
+https://api.example.com/v1
+https://api.example.com/v2
+```
+
+## Out of Scope
+
+### Domains
+```
+partner.example.com
+legacy.example.com
+```
+
+### Vuln Classes OOS
+- DoS / DDoS
+- Social engineering
+- Physical attacks
+- Self-XSS without escalation path
+- CSRF on logout
+- Missing security headers (without direct impact)
+- SPF/DKIM/DMARC without direct impact
+- Rate limiting on non-sensitive endpoints
+- Username enumeration (without valid attack chain)
+
+## Program-Specific Notes
+
+- **Platform**: [HackerOne / Bugcrowd / Intigriti / Private]
+- **Program URL**: https://hackerone.com/[program]
+- **Payout Range**: $[min] – $[max]
+- **Response SLA**: [X] days
 
 ## Special Rules
-- Max severity for [specific vuln type]: [level]
-- Self-XSS: Not accepted
-- CSRF on [feature]: Not accepted
-- Rate limiting: Accepted only on [specific features]
 
-## Program Links
-- Policy: 
-- Disclosed reports: 
-- Hall of Fame: 
+- Testing window: [24/7 or specific hours]
+- Safe testing email: security@example.com (use for email-based findings)
+- Test account request: securitytest@example.com
+- Do not access production user data beyond PoC
+- Delete created test accounts/data after testing

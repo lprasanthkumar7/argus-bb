@@ -1,167 +1,112 @@
-# ARGUS — The All-Seeing Bug Bounty Hunter
+# ARGUS — All-Seeing Bug Bounty System
 
-> *In Greek mythology, Argus Panoptes (the All-Seeing) had 100 eyes and never slept.  
-> Neither does your bug bounty operation.*
+> *"The hunter who sees everything wins everything."*
 
-**ARGUS** is an AI-powered bug bounty hunting system built on Claude Code agents. It blends a web dashboard for program management, Claude skill playbooks, and Discord alerts — so you never miss a finding.
-
----
-
-## Features
-
-- **Web Dashboard** — Add programs via browser UI; auto-creates all folder structure
-- **Claude Agent Skills** — `/bb-methodology`, `/apex-hunter`, `/idor-ato-hunter`, `/blf-hunter-agent`
-- **Discord Notifications** — Every finding pings your webhook with severity color coding
-- **40+ Tools** — subfinder, httpx, nuclei, ffuf, dalfox, katana, gf, trufflehog, and more
-- **Program Memory** — Claude remembers what it tested so you never repeat work
-- **GCP Deploy Script** — One command deploys the dashboard to your cloud VM
+ARGUS is a Claude-powered bug bounty hunting system built for serious hunters. It blends 85+ skills, battle-tested methodology from 700+ disclosed HackerOne/Bugcrowd reports, a deterministic hunting engine, and elite recon scripts into one unified system.
 
 ---
 
-## Quick Start
+## What ARGUS Does
 
-### 1. Clone the repo
-```bash
-git clone https://github.com/lprasanthkumar7/argus-bb.git
-cd argus-bb
-```
-
-### 2. Configure secrets
-```bash
-cp .env.example .env
-nano .env
-# Set DISCORD_WEBHOOK=https://discord.com/api/webhooks/YOUR_WEBHOOK
-```
-
-### 3. Install tools
-```bash
-bash tools/install.sh
-```
-
-### 4. Start the dashboard
-```bash
-cd dashboard
-npm install
-npm start
-# Open http://localhost:3000
-```
-
-### 5. Add a program
-- Open the dashboard → **+ Add Program**
-- Fill in name, URL, scope, tech stack, test accounts
-- Click **Create** — ARGUS creates the full folder structure
-
-### 6. Start hunting
-```bash
-# Run recon
-bash tools/recon.sh example.com
-
-# Launch Claude Code agent
-claude
-> /bb-methodology
-```
+- **Thinks like a hunter** — methodology-first, hypothesis-driven, not tool-spray
+- **Hunts 25+ vuln classes** — XSS, SQLi, SSRF, IDOR, XXE, SSTI, auth bypass, CORS, OAuth, RCE, LFI, mass assignment, prototype pollution, GraphQL, WebSockets, cloud misconfig, and more
+- **Covers enterprise targets** — M365/Entra, Okta, vCenter, SharePoint, enterprise VPNs, cloud IAM
+- **Automates recon** — subdomain enum, live host detection, JS analysis, endpoint discovery, secret scanning
+- **Generates winning reports** — severity-calibrated, evidence-clean, structured for triage acceptance
 
 ---
 
-## Folder Structure
+## Structure
 
 ```
 argus-bb/
-├── .env.example          ← Copy to .env, fill in webhook
-├── .gitignore
-├── CLAUDE.md             ← Master routing brain for agents
-├── dashboard/
-│   ├── server.js         ← Node.js backend
-│   ├── public/
-│   │   └── index.html    ← Dark-theme web UI
-│   ├── package.json
-│   └── deploy-gcp.sh     ← One-command GCP deployment
-├── programs/
-│   ├── template/         ← Base files for new programs
-│   └── <program-slug>/   ← Auto-created per program
-│       ├── claude.md     ← Program-specific agent instructions
-│       ├── memory.md     ← Persistent finding log
-│       ├── scope.md      ← Scope, rewards, tech stack
-│       └── reports.md    ← Bug report drafts
-├── skills/               ← Markdown playbooks
-│   ├── recon.md
-│   ├── auth-bypass.md
-│   ├── sqli.md
-│   ├── rce.md
-│   ├── xxe.md
-│   ├── js-analysis.md
-│   └── api-testing.md
-├── tools/
-│   ├── install.sh        ← Installs 40+ tools
-│   ├── recon.sh          ← Full recon pipeline
-│   ├── hunt.sh           ← Hunting launcher
-│   ├── notify.sh         ← Discord notifier
-│   └── update-skill.sh   ← Skill updater
-└── reports/
-    └── template/
-        └── bug-report.md
+├── skills/
+│   ├── hunt/           # 25+ vuln-class hunting skills
+│   ├── methodology/    # mindset, bb-methodology, scope triage
+│   ├── recon/          # recon, OSINT, JS analysis, surface mapping
+│   ├── enterprise/     # M365, Okta, cloud IAM, vCenter, SharePoint
+│   └── reporting/      # triage validation, evidence hygiene, report writing
+├── commands/           # Slash commands: /hunt /recon /report /chain /scope
+├── engine/             # Deterministic hunting engine (Python)
+├── agents/             # Specialized sub-agents for recon, triage, reporting
+├── scripts/            # Install, recon automation, secret scanning
+├── wordlists/          # Curated parameter, path, header wordlists
+├── programs/           # Per-engagement folders with memory + scope
+├── reports/            # Finding templates
+└── docs/               # Architecture, methodology, CVE coverage
 ```
 
 ---
 
-## Discord Notifications
+## Quickstart
 
-Every finding sends a color-coded embed:
+### Install as Claude Code Plugin
+```
+/plugin marketplace add lprasanthkumar7/argus-bb
+```
 
-| Severity | Color |
-|----------|-------|
-| Critical | 🔴 Red |
-| High | 🟠 Orange-Red |
-| Medium | 🟡 Orange |
-| Low | 🔵 Blue |
-| Info | ⚫ Grey |
-
-From CLI:
+### Manual Install
 ```bash
-bash tools/notify.sh web-com "SQL Injection in login" high "POST /api/login is vulnerable" "/api/login"
+git clone https://github.com/lprasanthkumar7/argus-bb
+cd argus-bb
+bash scripts/install.sh
+```
+
+### Start Hunting
+```
+/scope add target.com
+/recon target.com
+/hunt --target target.com --vuln xss
+/report --finding findings/xss-reflected-01.md
 ```
 
 ---
 
-## GCP Deployment
+## Skills Catalog
 
-```bash
-# Authenticate gcloud
-gcloud auth login
-gcloud config set project YOUR_PROJECT_ID
-
-# Deploy (creates VM + deploys + starts with PM2)
-bash dashboard/deploy-gcp.sh --instance=argus-vm --zone=us-central1-a --create
-
-# SSH in and set your secrets
-gcloud compute ssh argus-vm --zone=us-central1-a
-nano ~/argus/.env
-pm2 restart argus-dashboard
-```
+| Category | Skills |
+|----------|--------|
+| **Hunt** | xss, sqli, ssrf, idor, xxe, ssti, lfi, rce, cors, oauth, csrf, mass-assignment, prototype-pollution, graphql, websocket, open-redirect, host-header, cache-poisoning, http-smuggling, jwt, api-testing, file-upload, auth-bypass, path-traversal, subdomain-takeover |
+| **Recon** | recon-core, js-analysis, osint, surface-mapping, secret-scanning, tech-fingerprint |
+| **Enterprise** | m365-entra, okta, cloud-iam, vcenter, sharepoint, enterprise-vpn, apk-redteam, supply-chain |
+| **Reporting** | report-writing, triage-validation, evidence-hygiene, severity-calibration, bugcrowd-report, h1-report |
+| **Methodology** | bb-methodology, redteam-mindset, scope-triage, recon-to-hunt, hypothesis-engine |
 
 ---
 
-## Claude Agent Slash Commands
+## Commands
 
-| Command | What it does |
+| Command | Description |
 |---------|-------------|
-| `/bb-methodology` | Full Archangel-inspired methodology |
-| `/apex-hunter` | Advanced exploitation chains |
-| `/idor-ato-hunter` | IDOR + account takeover focused |
-| `/blf-hunter-agent` | Business logic flaw hunting |
+| `/hunt` | Start hunting a target with auto-skill routing |
+| `/recon` | Full recon pass on a domain |
+| `/scope` | Add/check program scope |
+| `/report` | Generate a submission-ready report |
+| `/chain` | Chain multiple vulns into an exploit path |
+| `/triage` | Validate a finding before reporting |
+| `/intel` | OSINT pass on a target |
+| `/surface` | Map attack surface of a target |
+| `/memory` | Recall what ARGUS knows about a target |
+| `/pickup` | Resume a previous engagement |
 
 ---
 
-## Tools Installed
+## Scope
 
-subfinder, httpx, nuclei, ffuf, gobuster, dirsearch, katana, waybackurls, gf, dalfox, sqlmap, kiterunner, interactsh-client, trufflehog, linkfinder, getjs, gospider, hakrawler, amass, assetfinder, findomain, shuffledns, puredns, dnsx, naabu, masscan, feroxbuster, arjun, paramspider, corsy, corstest, xxestrike, sstimap, smuggler, h2csmuggler, nomore403, bypass-403, autowasp, and more.
+**In scope:** bug bounty, web + API pentesting, external red-team, cloud misconfiguration, recon and OSINT, mobile (Android APK), supply chain recon, enterprise platform testing, reporting.
 
----
+**Out of scope:** internal Active Directory attacks, C2 frameworks, post-exploitation persistence, evasion, iOS, hardware, binary exploitation.
 
-## Inspiration
-
-Built on the **Archangel $40,000+ live hacking methodology** — prioritizing high-impact, out-of-the-box bugs over automated scanner noise.
+**Authorization:** Only test assets you own or are explicitly authorized to test.
 
 ---
 
-*ARGUS never sleeps. Neither should your findings.*
+## Credits
+
+Built on methodology from 700+ disclosed HackerOne and Bugcrowd reports. Inspired by Archangel's $40,000+ live hacking methodology and the Claude-BugHunter project by Sachin Sharma.
+
+---
+
+## License
+
+MIT — Code. CC BY 4.0 — Methodology and content.

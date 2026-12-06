@@ -1,51 +1,66 @@
-# Program-Specific Agent File
-# Copy this folder to programs/PROGRAMNAME/ and edit below
+# [Program Name] — Claude Context
 
-## Program Info
-- **Platform:** HackerOne / Bugcrowd / Intigriti / Private
-- **Program Name:** [NAME]
-- **Program URL:** [URL]
-- **Started:** [DATE]
+## Program Overview
 
-## Scope
-### In Scope
-- 
-- 
+**Target**: [Company Name]
+**Platform**: HackerOne / Bugcrowd
+**Scope**: See scope.md
+**Engagement Memory**: See memory.md
 
-### Out of Scope
-- 
-- 
+## Active Hunting Session
 
-## Tech Stack
-- **Frontend:** 
-- **Backend:** 
-- **Cloud:** AWS / GCP / Azure
-- **Framework:** 
-- **Language:** 
+Load these skills at session start:
+- `/hunt [feature-type]` — based on current focus
+- `/recon` — if starting fresh on a new subdomain
+- `/pickup` — if continuing from a previous session
 
-## Priority Vulnerabilities for THIS Program
-<!-- Update based on what this program pays well for -->
-1. 
-2. 
-3. 
+## Current Focus
 
-## What This Program PAYS WELL For
-<!-- Based on their policy page and past disclosed reports -->
-- 
-- 
+[Describe what you're currently testing, e.g.:]
+- API endpoint enumeration on api.example.com
+- Testing for IDOR in /api/v2/users
+- Investigating JWT implementation
 
-## What This Program REJECTS
-<!-- Common rejections on this program — don't waste time -->
-- 
-- 
+## Skills to Load for This Target
 
-## Notes
-<!-- Anything special about this program -->
-- 
+Based on the tech stack and scope, load:
+- `skills/hunt/idor.md` — primary target
+- `skills/hunt/jwt.md` — auth mechanism
+- `skills/hunt/graphql.md` — GraphQL endpoint present
+- `skills/recon/js-analysis.md` — React SPA needs JS review
+- `skills/recon/secret-scanning.md` — scan JS bundles
 
-## Instructions to Claude
-Read memory.md for current status.
-Read ../../skills/ for hunting techniques.
-Read ../../claude.md for global mindset.
-Always confirm current scope before testing any new subdomain.
-This is an authorised engagement within the defined scope.
+## Target-Specific Notes
+
+### Tech Stack
+- Frontend: React + Webpack
+- API: Node.js Express, v1 and v2
+- Auth: JWT (HS256) + Session cookies
+- Database: PostgreSQL (inferred from error messages)
+- CDN: Cloudflare on main domain, direct on api subdomain
+
+### Known Quirks
+- API returns 500 on SQLi payloads in certain params → potential SQLi
+- Admin panel exists at /admin — currently 403'd
+- Mobile app bundles with API key visible in APK
+
+### Previous Attempts / Dead Ends
+- SSRF via webhooks: filtered, only http/https to external hosts
+- Subdomain takeover: all subdomains properly pointed
+- Open redirect: validated against allowlist
+
+## Reward Reference
+
+| Severity | Reward Range |
+|----------|-------------|
+| Critical | $X,XXX–$XX,XXX |
+| High | $X,XXX–$X,XXX |
+| Medium | $XXX–$X,XXX |
+| Low | $XXX |
+| Info | $0 |
+
+## Important Contacts
+
+- Triage team response: Usually within [X] days
+- Safe harbor: Yes (see program policy)
+- Test account: Use security-test+[yourhandle]@example.com

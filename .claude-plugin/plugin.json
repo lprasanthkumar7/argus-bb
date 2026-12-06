@@ -1,0 +1,114 @@
+{
+  "name": "ARGUS Bug Bounty System",
+  "version": "2.0.0",
+  "description": "AI-powered bug bounty hunting system with 30+ skills, deterministic engine, and enterprise coverage",
+  "author": "ARGUS",
+  "homepage": "https://github.com/lprasanthkumar7/argus-bb",
+  "skills_directory": "skills",
+  "commands_directory": "commands",
+  "slash_commands": [
+    {
+      "name": "hunt",
+      "description": "Start a focused hunting session for a specific feature or vulnerability class",
+      "file": "commands/hunt.md"
+    },
+    {
+      "name": "recon",
+      "description": "Run the 3-layer recon pipeline on a target domain",
+      "file": "commands/recon.md"
+    },
+    {
+      "name": "scope",
+      "description": "Define and validate the scope for a bug bounty engagement",
+      "file": "commands/scope.md"
+    },
+    {
+      "name": "report",
+      "description": "Generate a professional vulnerability report",
+      "file": "commands/report.md"
+    },
+    {
+      "name": "chain",
+      "description": "Find and build vulnerability chains for maximum impact",
+      "file": "commands/chain.md"
+    },
+    {
+      "name": "triage",
+      "description": "Triage and validate a potential finding before reporting",
+      "file": "commands/triage.md"
+    },
+    {
+      "name": "intel",
+      "description": "Gather intelligence on a target company and its attack surface",
+      "file": "commands/intel.md"
+    },
+    {
+      "name": "surface",
+      "description": "Map the complete attack surface of a target",
+      "file": "commands/surface.md"
+    },
+    {
+      "name": "memory",
+      "description": "Save and load engagement memory across sessions",
+      "file": "commands/memory.md"
+    },
+    {
+      "name": "pickup",
+      "description": "Pick up a previous engagement session with full context",
+      "file": "commands/pickup.md"
+    }
+  ],
+  "skill_categories": {
+    "hunt": {
+      "description": "Vulnerability-specific hunting guides",
+      "skills": [
+        "xss", "ssrf", "idor", "sqli", "auth-bypass",
+        "rce", "xxe", "ssti", "lfi", "cors", "csrf",
+        "graphql", "api-testing", "file-upload", "subdomain-takeover",
+        "open-redirect", "host-header", "cache-poisoning", "http-smuggling",
+        "jwt", "websocket", "prototype-pollution", "mass-assignment", "path-traversal"
+      ]
+    },
+    "recon": {
+      "description": "Reconnaissance and attack surface discovery",
+      "skills": [
+        "recon-core", "js-analysis", "secret-scanning",
+        "surface-mapping", "osint", "tech-fingerprint"
+      ]
+    },
+    "methodology": {
+      "description": "Hunting methodology and mindset",
+      "skills": ["bb-methodology", "redteam-mindset"]
+    },
+    "reporting": {
+      "description": "Report writing and severity calibration",
+      "skills": [
+        "report-writing", "severity-calibration", "triage-validation",
+        "evidence-hygiene", "h1-report", "bugcrowd-report"
+      ]
+    },
+    "enterprise": {
+      "description": "Enterprise target testing",
+      "skills": [
+        "m365-entra", "cloud-iam", "okta", "apk-redteam",
+        "supply-chain", "vcenter", "sharepoint", "enterprise-vpn"
+      ]
+    }
+  },
+  "engine": {
+    "directory": "engine",
+    "entrypoint": "engine/agent.py",
+    "description": "Python deterministic hunting engine with scope validation, state persistence, and finding verification"
+  },
+  "scripts": {
+    "install": "scripts/install.sh",
+    "recon": "scripts/recon.sh",
+    "secret_scan": "scripts/secret-scan.sh"
+  },
+  "wordlists": {
+    "parameters": "wordlists/parameters.txt",
+    "headers": "wordlists/headers.txt",
+    "paths": "wordlists/paths.txt",
+    "subdomains": "wordlists/subdomains.txt"
+  }
+}
