@@ -1,7 +1,7 @@
 {
   "name": "ARGUS Bug Bounty System",
-  "version": "2.0.0",
-  "description": "AI-powered bug bounty hunting system with 30+ skills, deterministic engine, and enterprise coverage",
+  "version": "3.0.0",
+  "description": "AI-powered bug bounty hunting system built for precision \u2014 4 parallel agents, 32 skills, zero false positives, persistent memory, 26 vuln classes including LLM/AI security and WebAuthn bypass",
   "author": "ARGUS",
   "homepage": "https://github.com/lprasanthkumar7/argus-bb",
   "skills_directory": "skills",
@@ -62,38 +62,82 @@
     "hunt": {
       "description": "Vulnerability-specific hunting guides",
       "skills": [
-        "xss", "ssrf", "idor", "sqli", "auth-bypass",
-        "rce", "xxe", "ssti", "lfi", "cors", "csrf",
-        "graphql", "api-testing", "file-upload", "subdomain-takeover",
-        "open-redirect", "host-header", "cache-poisoning", "http-smuggling",
-        "jwt", "websocket", "prototype-pollution", "mass-assignment", "path-traversal"
+        "xss",
+        "ssrf",
+        "idor",
+        "sqli",
+        "auth-bypass",
+        "rce",
+        "xxe",
+        "ssti",
+        "lfi",
+        "cors",
+        "csrf",
+        "graphql",
+        "api-testing",
+        "file-upload",
+        "subdomain-takeover",
+        "open-redirect",
+        "host-header",
+        "cache-poisoning",
+        "http-smuggling",
+        "jwt",
+        "websocket",
+        "prototype-pollution",
+        "mass-assignment",
+        "path-traversal",
+        "llm-prompt-injection",
+        "webauthn-bypass"
       ]
     },
     "recon": {
       "description": "Reconnaissance and attack surface discovery",
       "skills": [
-        "recon-core", "js-analysis", "secret-scanning",
-        "surface-mapping", "osint", "tech-fingerprint"
+        "recon-core",
+        "js-analysis",
+        "secret-scanning",
+        "surface-mapping",
+        "osint",
+        "tech-fingerprint"
       ]
     },
     "methodology": {
       "description": "Hunting methodology and mindset",
-      "skills": ["bb-methodology", "redteam-mindset"]
+      "skills": [
+        "bb-methodology",
+        "redteam-mindset"
+      ]
     },
     "reporting": {
       "description": "Report writing and severity calibration",
       "skills": [
-        "report-writing", "severity-calibration", "triage-validation",
-        "evidence-hygiene", "h1-report", "bugcrowd-report"
+        "report-writing",
+        "severity-calibration",
+        "triage-validation",
+        "evidence-hygiene",
+        "h1-report",
+        "bugcrowd-report"
       ]
     },
     "enterprise": {
       "description": "Enterprise target testing",
       "skills": [
-        "m365-entra", "cloud-iam", "okta", "apk-redteam",
-        "supply-chain", "vcenter", "sharepoint", "enterprise-vpn"
+        "m365-entra",
+        "cloud-iam",
+        "okta",
+        "apk-redteam",
+        "supply-chain",
+        "vcenter",
+        "sharepoint",
+        "enterprise-vpn"
       ]
     }
+  },
+  "agents": {
+    "directory": "agents",
+    "orchestrator": "agents/orchestrator.py",
+    "cli": "agents/hunt.py",
+    "description": "Multi-agent system: ReconAgent \u2192 VulnHunterAgent (x26 parallel) \u2192 VerifierAgent \u2192 ReporterAgent"
   },
   "engine": {
     "directory": "engine",
