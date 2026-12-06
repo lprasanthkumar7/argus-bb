@@ -1,0 +1,797 @@
+diff --git a/.gitignore b/.gitignore
+index 53f6b8d..b65c3f4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,6 +1,6 @@
+ # Engagement data — NEVER commit
+-programs/*/memory.md
+-programs/*/scope.md
++programmes/*/memory.md
++programmes/*/scope.md
+ engagements/
+ reports/*.md
+ !reports/template/finding.md
+@@ -37,7 +37,7 @@ secrets.txt
+ tokens.txt
+ cookies.txt
+ session*.json
+-!programs/template/memory.md
++!programmes/template/memory.md
+ 
+ # Recon output
+ *.xml
+@@ -71,3 +71,5 @@ Thumbs.db
+ tmp/
+ temp/
+ .tmp/
++programmes/*/report.md
++programmes/*/*.json
+diff --git a/ENGAGEMENTS.md b/ENGAGEMENTS.md
+index 31a9914..d593367 100644
+--- a/ENGAGEMENTS.md
++++ b/ENGAGEMENTS.md
+@@ -36,7 +36,7 @@ Track your bug bounty engagements here. Keep this file updated as you hunt.
+ 
+ ## Notes
+ 
+-- Keep program-specific details in `programs/[program-name]/` directories
++- Keep program-specific details in `programmes/[program-name]/` directories
+ - Those directories are gitignored for privacy
+ - Update this file monthly or after each major finding
+ 
+diff --git a/INSTALL.md b/INSTALL.md
+index 5c734d0..a5fbc3c 100644
+--- a/INSTALL.md
++++ b/INSTALL.md
+@@ -81,17 +81,17 @@ nuclei -version
+ 
+ ```bash
+ # Set up a new engagement
+-mkdir -p programs/myprogram
+-cp programs/template/scope.md programs/myprogram/scope.md
+-cp programs/template/memory.md programs/myprogram/memory.md
+-cp programs/template/claude.md programs/myprogram/claude.md
++mkdir -p programmes/myprogram
++cp programmes/template/scope.md programmes/myprogram/scope.md
++cp programmes/template/memory.md programmes/myprogram/memory.md
++cp programmes/template/claude.md programmes/myprogram/claude.md
+ 
+ # Edit scope
+-vi programs/myprogram/scope.md
++vi programmes/myprogram/scope.md
+ 
+ # Open Claude Code
+ claude
+-# Then: /scope programs/myprogram/scope.md
++# Then: /scope programmes/myprogram/scope.md
+ # Then: /recon target.com
+ ```
+ 
+diff --git a/README.md b/README.md
+index 1b74789..d2aa579 100644
+--- a/README.md
++++ b/README.md
+@@ -1,207 +1,242 @@
+-# ARGUS Bug Bounty System
+-
+ <p align="center">
+-  <img src="assets/banner.svg" alt="ARGUS — 1000 Eyes. Zero False Positives." width="100%">
++  <img src="assets/banner.svg" alt="ARGUS — Hundred eyes. Nothing escapes the watcher." width="100%">
+ </p>
+ 
+ <p align="center">
+-  <img src="https://img.shields.io/badge/version-3.1.0-blue" />
+-  <img src="https://img.shields.io/badge/skills-44-green" />
+-  <img src="https://img.shields.io/badge/vuln_classes-36-red" />
+-  <img src="https://img.shields.io/badge/agents-4-purple" />
+-  <img src="https://img.shields.io/badge/false_positives-0-brightgreen" />
++  <img src="https://img.shields.io/badge/version-3.1.0-f2b134" />
++  <img src="https://img.shields.io/badge/agents-4-9b5de5" />
++  <img src="https://img.shields.io/badge/parallel_hunters-26-e63946" />
++  <img src="https://img.shields.io/badge/vuln_classes-36-2a9d8f" />
++  <img src="https://img.shields.io/badge/skills-44-4895ef" />
+   <img src="https://img.shields.io/badge/license-MIT-lightgrey" />
+ </p>
+ 
+-> **An AI-powered bug bounty hunting system built for precision, depth, and zero false positives.**
+-> Real tool execution. Multi-agent pipeline. Web3 ready. HackerOne-pattern grounded.
++<p align="center"><em>
++In the old stories, Hera set <strong>Argus Panoptes</strong> — the giant of a hundred eyes — to keep watch.<br>
++He never slept with every eye at once. Some always stayed open. Nothing crossed his gaze unseen.<br>
++This is that watcher, rebuilt for the modern attack surface.
++</em></p>
+ 
+ ---
+ 
+-## What Makes ARGUS Different
+-
+-| Feature | ARGUS | Claude BugHunter | HexStrike |
+-|---|---|---|---|
+-| Zero false-positive guarantee | ✅ 3-gate pipeline | ❌ | ❌ |
+-| Parallel agent architecture | ✅ 26 VulnHunters | ❌ Single agent | ❌ |
+-| Persistent memory per target | ✅ | ❌ | ❌ |
+-| Real tool execution (MCP) | ✅ 11 tools | Burp only | ✅ 150+ |
+-| Web3 / Smart contracts | ✅ | ✅ | ❌ |
+-| H1 disclosed-report patterns | ✅ | ✅ 681 | ❌ |
+-| GraphQL full coverage | ✅ | Partial | ❌ |
+-| Cloud misconfig (AWS/GCP/Azure) | ✅ | ❌ | ❌ |
+-| Race condition attacks | ✅ | ❌ | ❌ |
+-| Business logic playbook | ✅ | ❌ | ❌ |
++## The Watcher
++
++**ARGUS** is an autonomous, multi-agent bug bounty hunting system that runs inside Claude Code. You give it a target and a scope in plain language; it takes over and works the engagement end to end — reconnaissance, parallel vulnerability hunting, independent verification, and a platform-ready report — while narrating what it sees.
++
++Like its namesake, ARGUS watches from many angles at once. Twenty-six specialised hunters fire in parallel, each fixed on a single class of weakness, so no corner of the surface is left unwatched. And like the hundred-eyed giant who was tricked only once, it trusts nothing on sight: every finding is re-tested by a separate set of eyes before it is ever written down.
++
++> **One command in. A verified report out. Every eye open.**
+ 
+ ---
+ 
+-## Pipeline Architecture
++## Hunt on Command
++
++This is the whole interface. Open Claude Code inside the repo and speak:
+ 
+ ```
+-Target
+-  │
+-  ▼
+-ReconAgent ──────────────────────────────────────────────┐
+-  │  subfinder · amass · httpx · katana · nmap            │
+-  │  Builds: subdomains, live URLs, endpoints, tech stack  │
+-  ▼                                                        │
+-VulnHunterAgent × 26 (parallel) ◄────────────────────────┘
+-  │  One agent per vuln class, all running simultaneously  │
+-  │  nuclei · sqlmap · dalfox · ffuf · nikto               │
+-  ▼
+-  ┌──────────────────────────────────────────────────────┐
+-  │  Gate 1: Scope Guard (never fires outside scope)      │
+-  │  Gate 2: Confidence ≥ 0.70 (evidence-based)          │
+-  │  Gate 3: Independent Re-verification                  │
+-  └──────────────────────────────────────────────────────┘
+-  │
+-  ▼
+-VerifierAgent
+-  │  Confirms each finding independently
+-  │  Deduplicates, chains related findings
+-  ▼
+-ReporterAgent
+-  │  Platform-optimized reports (H1, Bugcrowd, Immunefi)
+-  │  CVSS scoring · impact narrative · PoC code
+-  ▼
+-Zero-False-Positive Report
++hunt tanium with scope bugbounty.cloud.tanium.com, tanium.com — platform hackerone
+ ```
+ 
+----
++ARGUS immediately, with zero further prompting:
+ 
+-## 36 Vulnerability Classes
++1. **Carves out the engagement** — creates `programmes/tanium/`
++2. **Records the scope** — writes everything you told it to `programmes/tanium/scope.md`
++3. **Opens its memory** — creates `programmes/tanium/memory.md` to track recon, decisions, and progress
++4. **Prepares the ledger** — initialises `programmes/tanium/report.md`, filled live as findings are confirmed
++5. **Looses the pipeline** — recon → 26 parallel hunters → verifier → reporter
++6. **Narrates the hunt** — streaming each subdomain, each live host, each confirmed bug as it happens
+ 
+-**Web Application**
+-`SQL Injection` `XSS` `SSRF` `IDOR/BOLA` `Auth Bypass` `JWT Attacks` `OAuth Misconfig`
+-`XXE` `RCE` `Open Redirect` `CORS Misconfig` `File Upload` `Path Traversal`
+-`GraphQL Injection` `SSTI` `Cache Poisoning` `HTTP Request Smuggling` `CRLF Injection`
++It understands any natural phrasing: `hunt acme`, `hunt example.com with scope *.example.com`, `begin recon on target.io`, or the explicit `/hunt` command.
+ 
+-**Advanced**
+-`Prototype Pollution` `Race Conditions` `Business Logic` `Dependency Confusion`
+-`Subdomain Takeover` `Host Header Injection` `Parameter Pollution` `Clickjacking`
++```
++programmes/
++└── tanium/
++    ├── scope.md      ← what's in play (auto-written from your command)
++    ├── memory.md     ← the engagement's running memory
++    └── report.md     ← verified findings, appended the moment they're confirmed
++```
+ 
+-**Cloud & Infrastructure**
+-`Cloud Misconfig (AWS/GCP/Azure)` `LDAP Injection` `NoSQL Injection`
++---
+ 
+-**Emerging (2026)**
+-`LLM Prompt Injection` `WebAuthn Bypass` `Web3/Smart Contracts`
++## Installation
+ 
+-**Enterprise**
+-`Active Directory` `Azure AD / Entra` `SAML SSO` `Kerberos`
++**Prerequisites:** Python 3.10+, [Claude Code](https://claude.com/claude-code), and the hunting toolchain on your `PATH` (see below).
+ 
+----
++```bash
++# 1. Clone
++git clone https://github.com/lprasanthkumar7/argus-bb
++cd argus-bb
+ 
+-## Real Tool Execution (MCP)
++# 2. Python dependencies
++pip install -r requirements.txt        # just the MCP SDK; the orchestrator otherwise uses the stdlib
+ 
+-ARGUS ships a full MCP server (`argus_mcp_server.py`) that wraps 11 real tools:
++# 3. Register the MCP tool server with Claude Code
++claude mcp add argus python3 "$(pwd)/argus_mcp_server.py"
+ 
+-| Tool | Purpose |
+-|---|---|
+-| subfinder | Subdomain enumeration |
+-| amass | Deep passive subdomain enum |
+-| httpx | HTTP probe + tech fingerprint |
+-| nmap | Port scan + service detection |
+-| nuclei | Template-based vuln scanner (community + custom) |
+-| sqlmap | SQL injection automated testing |
+-| dalfox | XSS parameter scanner |
+-| ffuf | Directory / param / vhost fuzzing |
+-| katana | Crawling + JS endpoint extraction |
+-| nikto | Web server misconfiguration scan |
+-| trufflehog | Secret scanning in JS/git |
+-
+-### MCP Install
+-```json
+-// ~/.config/claude/claude_desktop_config.json
+-{
+-  "mcpServers": {
+-    "argus": {
+-      "command": "python3",
+-      "args": ["/path/to/argus-bb/argus_mcp_server.py"]
+-    }
+-  }
+-}
++# 4. Open Claude Code in the repo and hunt
++claude
++> hunt example.com with scope *.example.com
+ ```
+ 
++**The reconnaissance & scanning toolchain** (ARGUS shells out to these; install what you have, it degrades gracefully when one is missing):
++
++```bash
++# Go-based tools (ProjectDiscovery et al.)
++go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
++go install github.com/projectdiscovery/httpx/cmd/httpx@latest
++go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
++go install github.com/projectdiscovery/katana/cmd/katana@latest
++go install github.com/ffuf/ffuf/v2@latest
++go install github.com/hahwul/dalfox/v2@latest
++
++# Plus: nmap, sqlmap, nikto, amass, trufflehog (via your package manager)
++```
++
++> A convenience installer lives at [`scripts/install.sh`](scripts/install.sh).
++
+ ---
+ 
+-## 44 Skills
++## Architecture — How the Hunt Works
+ 
+-### Hunt (26 skills)
+-`sqli` · `xss` · `ssrf` · `idor` · `auth-bypass` · `jwt-attacks` · `oauth-misconfig`
+-`xxe` · `rce` · `open-redirect` · `cors-misconfig` · `file-upload` · `path-traversal`
+-`subdomain-takeover` · `api-security` · `graphql-injection` · `ssti` · `prototype-pollution`
+-`cache-poisoning` · `race-conditions` · `cloud-misconfig` · `business-logic`
+-`dependency-confusion` · `web3-smart-contracts` · `llm-prompt-injection` · `webauthn-bypass`
++ARGUS is four cooperating agents over a shared, persistent engagement state. The target flows down; verified findings flow out.
+ 
+-### Recon (6 skills)
+-`passive-recon` · `active-recon` · `js-analysis` · `cloud-recon` · `osint` · `tech-fingerprint`
++```
++                          hunt <target> with scope <…>
++                                      │
++                                      ▼
++                        ┌──────────────────────────┐
++                        │   ORCHESTRATOR            │
++                        │   parses command,         │
++                        │   scaffolds programmes/,  │
++                        │   drives the pipeline     │
++                        └─────────────┬─────────────┘
++                                      │
++                                      ▼
++   ┌──────────────────────────────────────────────────────────────┐
++   │  1 · ReconAgent                                                │
++   │     subfinder · amass · httpx · katana · nmap · JS secrets     │
++   │     → subdomains, live hosts, endpoints, tech fingerprint      │
++   └─────────────────────────────┬──────────────────────────────────┘
++                                 ▼
++   ┌──────────────────────────────────────────────────────────────┐
++   │  2 · VulnHunterAgent  ×26   (all firing in parallel)           │
++   │     one hunter per vuln class — XSS, SQLi, SSRF, IDOR, RCE,    │
++   │     SSTI, XXE, CORS, JWT, GraphQL, prototype pollution …       │
++   │     nuclei · sqlmap · dalfox · ffuf · nikto                    │
++   │                                                                │
++   │     ░ Gate 1 — Scope Guard: never fires outside scope          │
++   │     ░ Gate 2 — Confidence ≥ 0.70, evidence-backed              │
++   └─────────────────────────────┬──────────────────────────────────┘
++                                 ▼
++   ┌──────────────────────────────────────────────────────────────┐
++   │  3 · VerifierAgent                                             │
++   │     ░ Gate 3 — independently re-tests every finding with       │
++   │     fresh state; marks false positives; chains related bugs    │
++   └─────────────────────────────┬──────────────────────────────────┘
++                                 ▼
++   ┌──────────────────────────────────────────────────────────────┐
++   │  4 · ReporterAgent                                             │
++   │     writes confirmed findings live to report.md —             │
++   │     CVSS, impact narrative, reproduction steps, PoC            │
++   └─────────────────────────────┬──────────────────────────────────┘
++                                 ▼
++                    programmes/<target>/report.md
++```
+ 
+-### Reporting (6 skills)
+-`h1-report` · `bugcrowd-report` · `intigriti-report` · `immunefi-report` · `pentest-report` · `executive-summary`
++**The three gates** are what keep ARGUS honest. A raw scanner hit is not a finding — it is a *candidate*. Scope Guard discards anything outside the rules of engagement; the confidence threshold demands real evidence (status codes, response diffs, timing, out-of-band callbacks); and the VerifierAgent re-runs each survivor from a clean slate. Only what clears all three reaches the report. It does not eliminate false positives by decree — it earns the cut by re-testing.
+ 
+-### Enterprise (8 skills)
+-`active-directory` · `azure-ad` · `saml-sso` · `kerberos` · `internal-network` · `supply-chain` · `privilege-escalation` · `lateral-movement`
++**Persistent memory** means a hunt is resumable. `memory.md` and the engagement state outlive any single session, so `/pickup` can restore exactly where you left off days later — the watcher does not forget what it has already seen.
+ 
+ ---
+ 
+-## 10 Slash Commands
++## What It Hunts — 36 Vulnerability Classes
+ 
+-| Command | Action |
+-|---|---|
+-| `/hunt <target>` | Full automated hunt pipeline |
+-| `/recon <domain>` | Recon-only phase |
+-| `/report <finding>` | Generate platform-specific report |
+-| `/verify <finding>` | Re-verify a finding independently |
+-| `/scope <domains>` | Set/update scope |
+-| `/triage <findings>` | Prioritize findings by impact |
+-| `/chain <findings>` | Identify attack chain opportunities |
+-| `/tools` | Check tool availability |
+-| `/web3 <contract>` | Smart contract audit |
+-| `/patterns <class>` | Load H1 patterns for vuln class |
++**Web application**
++`SQL Injection` · `XSS` · `SSRF` · `IDOR / BOLA` · `Auth Bypass` · `JWT Attacks` · `OAuth Misconfig`
++`XXE` · `RCE` · `Open Redirect` · `CORS Misconfig` · `File Upload` · `Path Traversal`
++`GraphQL Injection` · `SSTI` · `Cache Poisoning` · `HTTP Request Smuggling` · `CRLF Injection`
++
++**Advanced**
++`Prototype Pollution` · `Race Conditions` · `Business Logic` · `Dependency Confusion`
++`Subdomain Takeover` · `Host Header Injection` · `Parameter Pollution` · `Clickjacking`
++
++**Cloud & infrastructure**
++`Cloud Misconfig (AWS/GCP/Azure)` · `LDAP Injection` · `NoSQL Injection`
++
++**Emerging (2026)**
++`LLM Prompt Injection` · `WebAuthn Bypass` · `Web3 / Smart Contracts`
++
++**Enterprise**
++`Active Directory` · `Azure AD / Entra` · `SAML SSO` · `Kerberos`
+ 
+ ---
+ 
+-## Platforms Supported
++## Slash Commands
+ 
+-| Platform | Report Format | Focus |
+-|---|---|---|
+-| HackerOne | Structured + CVSS | Web / Mobile |
+-| Bugcrowd | Priority rating | Web / API |
+-| Intigriti | EU-style | Web / API |
+-| Immunefi | Smart contracts | Web3 / DeFi |
+-| YesWeHack | EU-style | Web / API |
++Beyond the autonomous `hunt`, each phase is available on its own when you want to steer:
++
++| Command | What it does |
++|---|---|
++| `/hunt <target>` | Full autonomous pipeline — recon through report |
++| `/recon <domain>` | Three-layer reconnaissance only |
++| `/intel <target>` | Threat intel: tech stack, history, exposed data, org context |
++| `/surface <domain>` | Map every input point and entry vector on the target |
++| `/scope <program>` | Document and enforce the program's rules of engagement |
++| `/triage <finding>` | Decide if a candidate is real, reportable, and in scope |
++| `/chain <findings>` | Combine findings into the highest-impact exploitation path |
++| `/report <finding>` | Produce a complete, platform-ready bug report |
++| `/memory [program]` | Show the engagement's context — tested, found, pending |
++| `/pickup [program]` | Restore the last session and brief you on where to resume |
+ 
+ ---
+ 
+-## Install
++## Real Tool Execution (MCP)
+ 
+-```bash
+-git clone https://github.com/lprasanthkumar7/argus-bb
+-cd argus-bb
+-pip install -r requirements.txt  # mcp, aiohttp, etc.
+-```
++ARGUS ships an MCP server — [`argus_mcp_server.py`](argus_mcp_server.py) — that wraps real, battle-tested tools so the agents act rather than imagine:
+ 
+-**Claude Code (Plugin)**
+-```bash
+-claude mcp add argus python3 /path/to/argus-bb/argus_mcp_server.py
+-```
++| Tool | Purpose |
++|---|---|
++| subfinder | Subdomain enumeration |
++| amass | Deep passive subdomain enumeration |
++| httpx | HTTP probing + tech fingerprinting |
++| nmap | Port scanning + service detection |
++| nuclei | Template-based vulnerability scanning |
++| sqlmap | Automated SQL injection testing |
++| dalfox | XSS parameter scanning |
++| ffuf | Directory / parameter / vhost fuzzing |
++| katana | Crawling + JS endpoint extraction |
++| nikto | Web server misconfiguration scanning |
++| trufflehog | Secret scanning in JS and git history |
+ 
+ ---
+ 
+-## H1 Patterns
++## Reporting
+ 
+-ARGUS includes real-world attack patterns grounded in public HackerOne disclosures — covering what actually gets accepted, what gets triaged fast, and common high-payout bug chains. See [`patterns/h1-patterns.md`](patterns/h1-patterns.md).
++Findings are written for the platform you're submitting to — structured, scored, and reproducible.
++
++| Platform | Format | Focus |
++|---|---|---|
++| HackerOne | Structured + CVSS | Web / Mobile |
++| Bugcrowd | Priority rating (VRT) | Web / API |
++| Intigriti | EU-style | Web / API |
++| Immunefi | Smart-contract impact | Web3 / DeFi |
++| YesWeHack | EU-style | Web / API |
++
++Patterns are grounded in public HackerOne disclosures — what actually gets accepted and triaged fast. See [`patterns/h1-patterns.md`](patterns/h1-patterns.md).
+ 
+ ---
+ 
+-## Zero False Positive Guarantee
++## Responsible Use
++
++ARGUS is built for **authorised** security testing — bug bounty programs and engagements where you have explicit permission, within a defined scope. The Scope Guard exists precisely so the hundred eyes stay on targets you're allowed to watch. Keep it that way:
+ 
+-Every finding passes 3 gates before reporting:
++- Only hunt assets that are in scope for a program you're enrolled in, or that you own.
++- Respect every out-of-scope rule, rate limit, and testing restriction the program sets.
++- The scope and verification gates are safety features — run with them on.
+ 
+-1. **Scope Guard** — rejects anything outside defined scope, wildcards, or excluded paths
+-2. **Confidence Threshold** — requires ≥ 0.70 evidence score (HTTP status, response diff, timing, OOB callback)
+-3. **Independent Re-verification** — VerifierAgent re-runs the finding with fresh state, confirms reproducibility
++Testing systems without permission is illegal in most jurisdictions. What you do with this tool is your responsibility.
+ 
+ ---
+ 
+-*Built with precision. Tested in real programs. Zero false positives — by design.*
++<p align="center"><em>Hundred eyes. Nothing escapes the watcher.</em><br>
++<sub>Licensed under MIT.</sub></p>
+diff --git a/USAGE.md b/USAGE.md
+index 0c3d876..525cb34 100644
+--- a/USAGE.md
++++ b/USAGE.md
+@@ -6,18 +6,18 @@
+ 
+ ```bash
+ # 1. Create program directory
+-mkdir -p programs/[program-name]
++mkdir -p programmes/[program-name]
+ 
+ # 2. Copy and fill templates
+-cp programs/template/scope.md programs/[program-name]/scope.md
+-cp programs/template/memory.md programs/[program-name]/memory.md
+-cp programs/template/claude.md programs/[program-name]/claude.md
++cp programmes/template/scope.md programmes/[program-name]/scope.md
++cp programmes/template/memory.md programmes/[program-name]/memory.md
++cp programmes/template/claude.md programmes/[program-name]/claude.md
+ 
+ # 3. Open Claude Code
+ claude
+ 
+ # 4. Load scope
+-/scope programs/[program-name]/scope.md
++/scope programmes/[program-name]/scope.md
+ 
+ # 5. Start recon
+ /recon target.com
+@@ -32,7 +32,7 @@ claude
+ 
+ ```bash
+ claude
+-/pickup programs/[program-name]/memory.md
++/pickup programmes/[program-name]/memory.md
+ ```
+ 
+ ## Slash Commands
+@@ -41,14 +41,14 @@ claude
+ |---------|-------|---------|
+ | `/hunt` | Focused vuln testing | `/hunt file-upload` |
+ | `/recon` | Full recon pipeline | `/recon api.target.com` |
+-| `/scope` | Load scope definition | `/scope programs/acme/scope.md` |
++| `/scope` | Load scope definition | `/scope programmes/acme/scope.md` |
+ | `/report` | Generate report | `/report IDOR in /api/users` |
+ | `/chain` | Build vuln chains | `/chain open-redirect to ATO` |
+ | `/triage` | Validate a finding | `/triage SSRF at /api/fetch` |
+ | `/intel` | Target intelligence | `/intel target.com` |
+ | `/surface` | Map attack surface | `/surface api.target.com` |
+ | `/memory` | Save session state | `/memory save` |
+-| `/pickup` | Resume session | `/pickup programs/acme/memory.md` |
++| `/pickup` | Resume session | `/pickup programmes/acme/memory.md` |
+ 
+ ## Skills
+ 
+@@ -91,7 +91,7 @@ print(v.is_in_scope('evil.com'))
+ # Manage findings
+ python3 -c "
+ from engine.state import StateManager
+-sm = StateManager('programs/acme/state.json')
++sm = StateManager('programmes/acme/state.json')
+ state = sm.load()
+ print(sm.pickup_briefing(state))
+ "
+@@ -189,7 +189,7 @@ argus-bb/
+ ├── engine/              # Python hunting engine
+ ├── scripts/             # Shell automation scripts
+ ├── wordlists/           # Attack wordlists
+-├── programs/            # Your engagement data (gitignored)
++├── programmes/            # Your engagement data (gitignored)
+ │   └── template/        # Copy this for each engagement
+ └── reports/             # Your reports (gitignored)
+     └── template/        # Finding template
+diff --git a/assets/banner.svg b/assets/banner.svg
+index 08af09b..dfeb5ee 100644
+--- a/assets/banner.svg
++++ b/assets/banner.svg
+@@ -1,101 +1,80 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="ARGUS - the all-seeing bug bounty hunter">
+   <defs>
+-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+-      <stop offset="0%" style="stop-color:#020408;stop-opacity:1" />
+-      <stop offset="50%" style="stop-color:#010814;stop-opacity:1" />
+-      <stop offset="100%" style="stop-color:#020408;stop-opacity:1" />
++    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
++      <stop offset="0" stop-color="#0a0e1a"/>
++      <stop offset="0.5" stop-color="#0d1526"/>
++      <stop offset="1" stop-color="#05070d"/>
+     </linearGradient>
+-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+-      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.15" />
+-      <stop offset="100%" style="stop-color:#000000;stop-opacity:0" />
++    <radialGradient id="iris" cx="0.5" cy="0.5" r="0.5">
++      <stop offset="0" stop-color="#ffe9a8"/>
++      <stop offset="0.35" stop-color="#f2b134"/>
++      <stop offset="0.75" stop-color="#b9772a"/>
++      <stop offset="1" stop-color="#5c3a12"/>
+     </radialGradient>
++    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
++      <stop offset="0" stop-color="#f2b134" stop-opacity="0.45"/>
++      <stop offset="1" stop-color="#f2b134" stop-opacity="0"/>
++    </radialGradient>
++    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
++      <stop offset="0" stop-color="#ffdf8a"/>
++      <stop offset="1" stop-color="#e3a327"/>
++    </linearGradient>
++    <g id="eye">
++      <ellipse cx="0" cy="0" rx="13" ry="7.5" fill="none" stroke="#2f3e5c" stroke-width="1.4"/>
++      <circle cx="0" cy="0" r="4.2" fill="#f2b134" opacity="0.9"/>
++      <circle cx="0" cy="0" r="1.6" fill="#0a0e1a"/>
++    </g>
+   </defs>
+ 
+-  <!-- Background -->
+-  <rect width="1200" height="400" fill="url(#bg)" />
+-  <rect width="1200" height="400" fill="url(#glow)" />
++  <rect width="1200" height="340" fill="url(#bg)"/>
+ 
+-  <!-- Grid lines -->
+-  <g opacity="0.05" stroke="#00ff88" stroke-width="1">
+-    <line x1="0" y1="80" x2="1200" y2="80" />
+-    <line x1="0" y1="160" x2="1200" y2="160" />
+-    <line x1="0" y1="240" x2="1200" y2="240" />
+-    <line x1="0" y1="320" x2="1200" y2="320" />
+-    <line x1="240" y1="0" x2="240" y2="400" />
+-    <line x1="480" y1="0" x2="480" y2="400" />
+-    <line x1="720" y1="0" x2="720" y2="400" />
+-    <line x1="960" y1="0" x2="960" y2="400" />
++  <!-- scattered watching eyes: the hundred eyes of Argos -->
++  <g opacity="0.55">
++    <use href="#eye" transform="translate(120,70)"/>
++    <use href="#eye" transform="translate(210,120) scale(0.8)"/>
++    <use href="#eye" transform="translate(95,180) scale(0.7)"/>
++    <use href="#eye" transform="translate(185,240) scale(0.9)"/>
++    <use href="#eye" transform="translate(300,60) scale(0.6)"/>
++    <use href="#eye" transform="translate(60,270) scale(0.55)"/>
++    <use href="#eye" transform="translate(1080,70)"/>
++    <use href="#eye" transform="translate(990,120) scale(0.8)"/>
++    <use href="#eye" transform="translate(1105,185) scale(0.7)"/>
++    <use href="#eye" transform="translate(1015,245) scale(0.9)"/>
++    <use href="#eye" transform="translate(900,60) scale(0.6)"/>
++    <use href="#eye" transform="translate(1140,270) scale(0.55)"/>
+   </g>
+ 
+-  <!-- Eyes scattered in background -->
+-  <g opacity="0.08" fill="#00ff88">
+-    <ellipse cx="100" cy="60" rx="18" ry="10" />
+-    <circle cx="100" cy="60" r="5" fill="#020408" />
+-    <ellipse cx="200" cy="140" rx="14" ry="8" />
+-    <circle cx="200" cy="140" r="4" fill="#020408" />
+-    <ellipse cx="1100" cy="80" rx="16" ry="9" />
+-    <circle cx="1100" cy="80" r="4" fill="#020408" />
+-    <ellipse cx="1050" cy="320" rx="20" ry="11" />
+-    <circle cx="1050" cy="320" r="6" fill="#020408" />
+-    <ellipse cx="50" cy="300" rx="12" ry="7" />
+-    <circle cx="50" cy="300" r="3" fill="#020408" />
+-    <ellipse cx="1150" cy="180" rx="15" ry="8" />
+-    <circle cx="1150" cy="180" r="4" fill="#020408" />
+-    <ellipse cx="30" cy="160" rx="13" ry="7" />
+-    <circle cx="30" cy="160" r="4" fill="#020408" />
++  <!-- central all-seeing eye -->
++  <g transform="translate(600,150)">
++    <circle cx="0" cy="0" r="120" fill="url(#glow)"/>
++    <path d="M -115 0 Q 0 -78 115 0 Q 0 78 -115 0 Z" fill="#0a0e1a" stroke="url(#gold)" stroke-width="3"/>
++    <circle cx="0" cy="0" r="46" fill="url(#iris)"/>
++    <circle cx="0" cy="0" r="46" fill="none" stroke="#7a4e18" stroke-width="1"/>
++    <circle cx="0" cy="0" r="18" fill="#05070d"/>
++    <circle cx="-13" cy="-13" r="6" fill="#fff6dd" opacity="0.85"/>
++    <!-- iris striations -->
++    <g stroke="#8a5a1d" stroke-width="1" opacity="0.6">
++      <line x1="0" y1="-44" x2="0" y2="-22"/>
++      <line x1="0" y1="44" x2="0" y2="22"/>
++      <line x1="-44" y1="0" x2="-22" y2="0"/>
++      <line x1="44" y1="0" x2="22" y2="0"/>
++      <line x1="-31" y1="-31" x2="-16" y2="-16"/>
++      <line x1="31" y1="31" x2="16" y2="16"/>
++      <line x1="31" y1="-31" x2="16" y2="-16"/>
++      <line x1="-31" y1="31" x2="-16" y2="16"/>
++    </g>
+   </g>
+ 
+-  <!-- Main central eye icon -->
+-  <g transform="translate(96, 160)">
+-    <!-- Outer glow -->
+-    <ellipse cx="64" cy="40" rx="75" ry="45" fill="none" stroke="#00ff88" stroke-width="1" opacity="0.3" />
+-    <ellipse cx="64" cy="40" rx="60" ry="36" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.5" />
+-    <!-- Eye white -->
+-    <ellipse cx="64" cy="40" rx="48" ry="30" fill="#03060d" stroke="#00ff88" stroke-width="2" />
+-    <!-- Iris -->
+-    <circle cx="64" cy="40" r="22" fill="#00ff88" opacity="0.9" />
+-    <!-- Pupil -->
+-    <circle cx="64" cy="40" r="12" fill="#020408" />
+-    <!-- Highlight -->
+-    <circle cx="58" cy="34" r="4" fill="white" opacity="0.6" />
+-  </g>
+-
+-  <!-- ARGUS title -->
+-  <text x="600" y="160" text-anchor="middle" font-family="'Courier New', monospace" font-size="96" font-weight="bold" fill="#00ff88" letter-spacing="16">ARGUS</text>
+-
+-  <!-- Version badge -->
+-  <rect x="540" y="175" width="120" height="28" rx="6" fill="#00ff88" opacity="0.15" />
+-  <text x="600" y="94" text-anchor="middle" font-family="'Courier New', monospace" font-size="14" fill="#00ff88" opacity="0.7" letter-spacing="4">v3.0.0</text>
++  <!-- wordmark -->
++  <text x="600" y="258" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="700" letter-spacing="26" fill="url(#gold)">ARGUS</text>
++  <text x="600" y="294" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="6" fill="#8ea2c4">HUNDRED EYES &#183; NOTHING ESCAPES THE WATCHER</text>
+ 
+-  <!-- Subtitle -->
+-  <text x="600" y="220" text-anchor="middle" font-family="'Courier New', monospace" font-size="18" fill="#00ff88" opacity="0.7" letter-spacing="2">The All-Seeing Bug Bounty Hunter</text>
++  <!-- version tag -->
++  <text x="1150" y="36" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#5f7399">v3.1.0</text>
+ 
+-  <!-- Tagline -->
+-  <text x="600" y="255" text-anchor="middle" font-family="'Courier New', monospace" font-size="13" fill="#00ff88" opacity="0.5" letter-spacing="1">Built for Precision | AI-Powered | Zero False Positives</text>
+-
+-  <!-- Stats row -->
+-  <g transform="translate(0, 290)">
+-    <!-- Stat 1 -->
+-    <rect x="200" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
+-    <text x="275" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">26</text>
+-    <text x="275" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">Vuln Classes</text>
+-
+-    <!-- Stat 2 -->
+-    <rect x="375" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
+-    <text x="450" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">32</text>
+-    <text x="450" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">Hunt Skills</text>
+-
+-    <!-- Stat 3 -->
+-    <rect x="550" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
+-    <text x="625" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">4++</text>
+-    <text x="625" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">Parallel Agents</text>
+-
+-    <!-- Stat 4 -->
+-    <rect x="725" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
+-    <text x="800" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">0 FP</text>
+-    <text x="800" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">False Positives</text>
++  <!-- greek meander accents -->
++  <g stroke="#f2b134" stroke-width="2" fill="none" opacity="0.5">
++    <path d="M 40 318 h 16 v -12 h -12 v 8 h 8"/>
++    <path d="M 1160 318 h -16 v -12 h 12 v 8 h -8"/>
+   </g>
+-
+-  <!-- Bottom border line -->
+-  <line x1="0" y1="396" x2="1200" y2="396" stroke="#00ff88" stroke-width="2" opacity="0.3" />
+-</svg>
+\ No newline at end of file
++</svg>
+diff --git a/commands/memory.md b/commands/memory.md
+index 9948165..795ff64 100644
+--- a/commands/memory.md
++++ b/commands/memory.md
+@@ -10,7 +10,7 @@ You are ARGUS Memory Manager. When `/memory` is invoked, load and display the cu
+ 
+ ## Memory Structure
+ 
+-Each program has a memory file at `programs/[PROGRAM]/memory.md`.
++Each program has a memory file at `programmes/[PROGRAM]/memory.md`.
+ 
+ The memory file tracks:
+ 1. **Recon state**: What's been discovered
+diff --git a/commands/pickup.md b/commands/pickup.md
+index 9a5eba8..3b6accd 100644
+--- a/commands/pickup.md
++++ b/commands/pickup.md
+@@ -10,8 +10,8 @@ You are ARGUS Session Continuity Agent. When `/pickup` is invoked, restore full
+ 
+ ## Pickup Process
+ 
+-1. Load `programs/[PROGRAM]/memory.md`
+-2. Load `programs/[PROGRAM]/scope.md`
++1. Load `programmes/[PROGRAM]/memory.md`
++2. Load `programmes/[PROGRAM]/scope.md`
+ 3. Identify last tested area and pending leads
+ 4. Generate immediate action plan
+ 5. Load relevant hunt skills for current focus
+diff --git a/commands/scope.md b/commands/scope.md
+index 40b51c1..13f48c6 100644
+--- a/commands/scope.md
++++ b/commands/scope.md
+@@ -21,7 +21,7 @@ When given a HackerOne or Bugcrowd program URL, extract:
+ 
+ ## Scope Template
+ 
+-Create `programs/[PROGRAM]/scope.md` with:
++Create `programmes/[PROGRAM]/scope.md` with:
+ 
+ ```markdown
+ # [Program Name] — Scope
+diff --git a/engine/scope.py b/engine/scope.py
+index 6b8cf55..da19c90 100644
+--- a/engine/scope.py
++++ b/engine/scope.py
+@@ -139,7 +139,7 @@ def load_scope_from_json(scope_json: dict) -> ScopeValidator:
+ def check_target(target: str, program_dir: str = None) -> None:
+     """CLI helper to check if a target is in scope."""
+     if program_dir:
+-        scope_file = f"programs/{program_dir}/scope.md"
++        scope_file = f"programmes/{program_dir}/scope.md"
+         try:
+             validator = ScopeValidator(scope_file)
+             result = validator.validate_url(target)
+diff --git a/programs/template/claude.md b/programmes/template/claude.md
+similarity index 100%
+rename from programs/template/claude.md
+rename to programmes/template/claude.md
+diff --git a/programs/template/memory.md b/programmes/template/memory.md
+similarity index 100%
+rename from programs/template/memory.md
+rename to programmes/template/memory.md
+diff --git a/programs/template/scope.md b/programmes/template/scope.md
+similarity index 100%
+rename from programs/template/scope.md
+rename to programmes/template/scope.md
+diff --git a/requirements.txt b/requirements.txt
+new file mode 100644
+index 0000000..7ec7fe0
+--- /dev/null
++++ b/requirements.txt
+@@ -0,0 +1,3 @@
++# ARGUS runtime dependencies
++# The recon/scan toolchain (subfinder, nuclei, sqlmap, ...) is installed separately — see README.
++mcp>=1.0.0
+diff --git a/skills/methodology/bb-methodology.md b/skills/methodology/bb-methodology.md
+index dd21b8b..df33d41 100644
+--- a/skills/methodology/bb-methodology.md
++++ b/skills/methodology/bb-methodology.md
+@@ -15,7 +15,7 @@ Before touching a target:
+ 2. Note reward ranges — focus on high/critical bounty areas
+ 3. Identify asset types: web, API, mobile, cloud, hardware
+ 4. Flag exclusions: rate limits, testing windows, banned techniques
+-5. Load `programs/<slug>/scope.md` and populate it
++5. Load `programmes/<slug>/scope.md` and populate it
+ 
+ ## Phase 2: Recon
+ 

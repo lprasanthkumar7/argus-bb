@@ -1,101 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="ARGUS - the all-seeing bug bounty hunter">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#020408;stop-opacity:1" />
-      <stop offset="50%" style="stop-color:#010814;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#020408;stop-opacity:1" />
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0e1a"/>
+      <stop offset="0.5" stop-color="#0d1526"/>
+      <stop offset="1" stop-color="#05070d"/>
     </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.15" />
-      <stop offset="100%" style="stop-color:#000000;stop-opacity:0" />
+    <radialGradient id="iris" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="0.35" stop-color="#f2b134"/>
+      <stop offset="0.75" stop-color="#b9772a"/>
+      <stop offset="1" stop-color="#5c3a12"/>
     </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2b134" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f2b134" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffdf8a"/>
+      <stop offset="1" stop-color="#e3a327"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse cx="0" cy="0" rx="13" ry="7.5" fill="none" stroke="#2f3e5c" stroke-width="1.4"/>
+      <circle cx="0" cy="0" r="4.2" fill="#f2b134" opacity="0.9"/>
+      <circle cx="0" cy="0" r="1.6" fill="#0a0e1a"/>
+    </g>
   </defs>
 
-  <!-- Background -->
-  <rect width="1200" height="400" fill="url(#bg)" />
-  <rect width="1200" height="400" fill="url(#glow)" />
+  <rect width="1200" height="340" fill="url(#bg)"/>
 
-  <!-- Grid lines -->
-  <g opacity="0.05" stroke="#00ff88" stroke-width="1">
-    <line x1="0" y1="80" x2="1200" y2="80" />
-    <line x1="0" y1="160" x2="1200" y2="160" />
-    <line x1="0" y1="240" x2="1200" y2="240" />
-    <line x1="0" y1="320" x2="1200" y2="320" />
-    <line x1="240" y1="0" x2="240" y2="400" />
-    <line x1="480" y1="0" x2="480" y2="400" />
-    <line x1="720" y1="0" x2="720" y2="400" />
-    <line x1="960" y1="0" x2="960" y2="400" />
+  <!-- scattered watching eyes: the hundred eyes of Argos -->
+  <g opacity="0.55">
+    <use href="#eye" transform="translate(120,70)"/>
+    <use href="#eye" transform="translate(210,120) scale(0.8)"/>
+    <use href="#eye" transform="translate(95,180) scale(0.7)"/>
+    <use href="#eye" transform="translate(185,240) scale(0.9)"/>
+    <use href="#eye" transform="translate(300,60) scale(0.6)"/>
+    <use href="#eye" transform="translate(60,270) scale(0.55)"/>
+    <use href="#eye" transform="translate(1080,70)"/>
+    <use href="#eye" transform="translate(990,120) scale(0.8)"/>
+    <use href="#eye" transform="translate(1105,185) scale(0.7)"/>
+    <use href="#eye" transform="translate(1015,245) scale(0.9)"/>
+    <use href="#eye" transform="translate(900,60) scale(0.6)"/>
+    <use href="#eye" transform="translate(1140,270) scale(0.55)"/>
   </g>
 
-  <!-- Eyes scattered in background -->
-  <g opacity="0.08" fill="#00ff88">
-    <ellipse cx="100" cy="60" rx="18" ry="10" />
-    <circle cx="100" cy="60" r="5" fill="#020408" />
-    <ellipse cx="200" cy="140" rx="14" ry="8" />
-    <circle cx="200" cy="140" r="4" fill="#020408" />
-    <ellipse cx="1100" cy="80" rx="16" ry="9" />
-    <circle cx="1100" cy="80" r="4" fill="#020408" />
-    <ellipse cx="1050" cy="320" rx="20" ry="11" />
-    <circle cx="1050" cy="320" r="6" fill="#020408" />
-    <ellipse cx="50" cy="300" rx="12" ry="7" />
-    <circle cx="50" cy="300" r="3" fill="#020408" />
-    <ellipse cx="1150" cy="180" rx="15" ry="8" />
-    <circle cx="1150" cy="180" r="4" fill="#020408" />
-    <ellipse cx="30" cy="160" rx="13" ry="7" />
-    <circle cx="30" cy="160" r="4" fill="#020408" />
+  <!-- central all-seeing eye -->
+  <g transform="translate(600,150)">
+    <circle cx="0" cy="0" r="120" fill="url(#glow)"/>
+    <path d="M -115 0 Q 0 -78 115 0 Q 0 78 -115 0 Z" fill="#0a0e1a" stroke="url(#gold)" stroke-width="3"/>
+    <circle cx="0" cy="0" r="46" fill="url(#iris)"/>
+    <circle cx="0" cy="0" r="46" fill="none" stroke="#7a4e18" stroke-width="1"/>
+    <circle cx="0" cy="0" r="18" fill="#05070d"/>
+    <circle cx="-13" cy="-13" r="6" fill="#fff6dd" opacity="0.85"/>
+    <!-- iris striations -->
+    <g stroke="#8a5a1d" stroke-width="1" opacity="0.6">
+      <line x1="0" y1="-44" x2="0" y2="-22"/>
+      <line x1="0" y1="44" x2="0" y2="22"/>
+      <line x1="-44" y1="0" x2="-22" y2="0"/>
+      <line x1="44" y1="0" x2="22" y2="0"/>
+      <line x1="-31" y1="-31" x2="-16" y2="-16"/>
+      <line x1="31" y1="31" x2="16" y2="16"/>
+      <line x1="31" y1="-31" x2="16" y2="-16"/>
+      <line x1="-31" y1="31" x2="-16" y2="16"/>
+    </g>
   </g>
 
-  <!-- Main central eye icon -->
-  <g transform="translate(96, 160)">
-    <!-- Outer glow -->
-    <ellipse cx="64" cy="40" rx="75" ry="45" fill="none" stroke="#00ff88" stroke-width="1" opacity="0.3" />
-    <ellipse cx="64" cy="40" rx="60" ry="36" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.5" />
-    <!-- Eye white -->
-    <ellipse cx="64" cy="40" rx="48" ry="30" fill="#03060d" stroke="#00ff88" stroke-width="2" />
-    <!-- Iris -->
-    <circle cx="64" cy="40" r="22" fill="#00ff88" opacity="0.9" />
-    <!-- Pupil -->
-    <circle cx="64" cy="40" r="12" fill="#020408" />
-    <!-- Highlight -->
-    <circle cx="58" cy="34" r="4" fill="white" opacity="0.6" />
+  <!-- wordmark -->
+  <text x="600" y="258" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="700" letter-spacing="26" fill="url(#gold)">ARGUS</text>
+  <text x="600" y="294" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="6" fill="#8ea2c4">HUNDRED EYES &#183; NOTHING ESCAPES THE WATCHER</text>
+
+  <!-- version tag -->
+  <text x="1150" y="36" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#5f7399">v3.1.0</text>
+
+  <!-- greek meander accents -->
+  <g stroke="#f2b134" stroke-width="2" fill="none" opacity="0.5">
+    <path d="M 40 318 h 16 v -12 h -12 v 8 h 8"/>
+    <path d="M 1160 318 h -16 v -12 h 12 v 8 h -8"/>
   </g>
-
-  <!-- ARGUS title -->
-  <text x="600" y="160" text-anchor="middle" font-family="'Courier New', monospace" font-size="96" font-weight="bold" fill="#00ff88" letter-spacing="16">ARGUS</text>
-
-  <!-- Version badge -->
-  <rect x="540" y="175" width="120" height="28" rx="6" fill="#00ff88" opacity="0.15" />
-  <text x="600" y="94" text-anchor="middle" font-family="'Courier New', monospace" font-size="14" fill="#00ff88" opacity="0.7" letter-spacing="4">v3.0.0</text>
-
-  <!-- Subtitle -->
-  <text x="600" y="220" text-anchor="middle" font-family="'Courier New', monospace" font-size="18" fill="#00ff88" opacity="0.7" letter-spacing="2">The All-Seeing Bug Bounty Hunter</text>
-
-  <!-- Tagline -->
-  <text x="600" y="255" text-anchor="middle" font-family="'Courier New', monospace" font-size="13" fill="#00ff88" opacity="0.5" letter-spacing="1">Built for Precision | AI-Powered | Zero False Positives</text>
-
-  <!-- Stats row -->
-  <g transform="translate(0, 290)">
-    <!-- Stat 1 -->
-    <rect x="200" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
-    <text x="275" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">26</text>
-    <text x="275" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">Vuln Classes</text>
-
-    <!-- Stat 2 -->
-    <rect x="375" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
-    <text x="450" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">32</text>
-    <text x="450" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">Hunt Skills</text>
-
-    <!-- Stat 3 -->
-    <rect x="550" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
-    <text x="625" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">4++</text>
-    <text x="625" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">Parallel Agents</text>
-
-    <!-- Stat 4 -->
-    <rect x="725" y="0" width="150" height="60" rx="8" fill="#00ff88" opacity="0.08" stroke="#00ff88" stroke-width="1" stroke-opacity="0.25" />
-    <text x="800" y="24" text-anchor="middle" font-family="'Courier New', monospace" font-size="26" font-weight="bold" fill="#00ff88">0 FP</text>
-    <text x="800" y="46" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" fill="#00ff88" opacity="0.7">False Positives</text>
-  </g>
-
-  <!-- Bottom border line -->
-  <line x1="0" y1="396" x2="1200" y2="396" stroke="#00ff88" stroke-width="2" opacity="0.3" />
 </svg>

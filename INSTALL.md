@@ -81,17 +81,17 @@ nuclei -version
 
 ```bash
 # Set up a new engagement
-mkdir -p programs/myprogram
-cp programs/template/scope.md programs/myprogram/scope.md
-cp programs/template/memory.md programs/myprogram/memory.md
-cp programs/template/claude.md programs/myprogram/claude.md
+mkdir -p programmes/myprogram
+cp programmes/template/scope.md programmes/myprogram/scope.md
+cp programmes/template/memory.md programmes/myprogram/memory.md
+cp programmes/template/claude.md programmes/myprogram/claude.md
 
 # Edit scope
-vi programs/myprogram/scope.md
+vi programmes/myprogram/scope.md
 
 # Open Claude Code
 claude
-# Then: /scope programs/myprogram/scope.md
+# Then: /scope programmes/myprogram/scope.md
 # Then: /recon target.com
 ```
 

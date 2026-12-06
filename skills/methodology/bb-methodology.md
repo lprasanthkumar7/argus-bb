@@ -15,7 +15,7 @@ Before touching a target:
 2. Note reward ranges — focus on high/critical bounty areas
 3. Identify asset types: web, API, mobile, cloud, hardware
 4. Flag exclusions: rate limits, testing windows, banned techniques
-5. Load `programs/<slug>/scope.md` and populate it
+5. Load `programmes/<slug>/scope.md` and populate it
 
 ## Phase 2: Recon
 

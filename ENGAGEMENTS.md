@@ -36,7 +36,7 @@ Track your bug bounty engagements here. Keep this file updated as you hunt.
 
 ## Notes
 
-- Keep program-specific details in `programs/[program-name]/` directories
+- Keep program-specific details in `programmes/[program-name]/` directories
 - Those directories are gitignored for privacy
 - Update this file monthly or after each major finding
 

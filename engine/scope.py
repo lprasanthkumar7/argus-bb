@@ -139,7 +139,7 @@ def load_scope_from_json(scope_json: dict) -> ScopeValidator:
 def check_target(target: str, program_dir: str = None) -> None:
     """CLI helper to check if a target is in scope."""
     if program_dir:
-        scope_file = f"programs/{program_dir}/scope.md"
+        scope_file = f"programmes/{program_dir}/scope.md"
         try:
             validator = ScopeValidator(scope_file)
             result = validator.validate_url(target)

@@ -1,6 +1,6 @@
 # Engagement data — NEVER commit
-programs/*/memory.md
-programs/*/scope.md
+programmes/*/memory.md
+programmes/*/scope.md
 engagements/
 reports/*.md
 !reports/template/finding.md
@@ -37,7 +37,7 @@ secrets.txt
 tokens.txt
 cookies.txt
 session*.json
-!programs/template/memory.md
+!programmes/template/memory.md
 
 # Recon output
 *.xml
@@ -71,3 +71,5 @@ Thumbs.db
 tmp/
 temp/
 .tmp/
+programmes/*/report.md
+programmes/*/*.json

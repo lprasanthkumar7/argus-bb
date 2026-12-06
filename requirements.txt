@@ -1,0 +1,3 @@
+# ARGUS runtime dependencies
+# The recon/scan toolchain (subfinder, nuclei, sqlmap, ...) is installed separately — see README.
+mcp>=1.0.0

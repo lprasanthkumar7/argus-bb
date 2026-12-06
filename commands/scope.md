@@ -21,7 +21,7 @@ When given a HackerOne or Bugcrowd program URL, extract:
 
 ## Scope Template
 
-Create `programs/[PROGRAM]/scope.md` with:
+Create `programmes/[PROGRAM]/scope.md` with:
 
 ```markdown
 # [Program Name] — Scope

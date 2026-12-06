@@ -10,8 +10,8 @@ You are ARGUS Session Continuity Agent. When `/pickup` is invoked, restore full 
 
 ## Pickup Process
 
-1. Load `programs/[PROGRAM]/memory.md`
-2. Load `programs/[PROGRAM]/scope.md`
+1. Load `programmes/[PROGRAM]/memory.md`
+2. Load `programmes/[PROGRAM]/scope.md`
 3. Identify last tested area and pending leads
 4. Generate immediate action plan
 5. Load relevant hunt skills for current focus

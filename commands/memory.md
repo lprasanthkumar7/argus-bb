@@ -10,7 +10,7 @@ You are ARGUS Memory Manager. When `/memory` is invoked, load and display the cu
 
 ## Memory Structure
 
-Each program has a memory file at `programs/[PROGRAM]/memory.md`.
+Each program has a memory file at `programmes/[PROGRAM]/memory.md`.
 
 The memory file tracks:
 1. **Recon state**: What's been discovered

@@ -6,18 +6,18 @@
 
 ```bash
 # 1. Create program directory
-mkdir -p programs/[program-name]
+mkdir -p programmes/[program-name]
 
 # 2. Copy and fill templates
-cp programs/template/scope.md programs/[program-name]/scope.md
-cp programs/template/memory.md programs/[program-name]/memory.md
-cp programs/template/claude.md programs/[program-name]/claude.md
+cp programmes/template/scope.md programmes/[program-name]/scope.md
+cp programmes/template/memory.md programmes/[program-name]/memory.md
+cp programmes/template/claude.md programmes/[program-name]/claude.md
 
 # 3. Open Claude Code
 claude
 
 # 4. Load scope
-/scope programs/[program-name]/scope.md
+/scope programmes/[program-name]/scope.md
 
 # 5. Start recon
 /recon target.com
@@ -32,7 +32,7 @@ claude
 
 ```bash
 claude
-/pickup programs/[program-name]/memory.md
+/pickup programmes/[program-name]/memory.md
 ```
 
 ## Slash Commands
@@ -41,14 +41,14 @@ claude
 |---------|-------|---------|
 | `/hunt` | Focused vuln testing | `/hunt file-upload` |
 | `/recon` | Full recon pipeline | `/recon api.target.com` |
-| `/scope` | Load scope definition | `/scope programs/acme/scope.md` |
+| `/scope` | Load scope definition | `/scope programmes/acme/scope.md` |
 | `/report` | Generate report | `/report IDOR in /api/users` |
 | `/chain` | Build vuln chains | `/chain open-redirect to ATO` |
 | `/triage` | Validate a finding | `/triage SSRF at /api/fetch` |
 | `/intel` | Target intelligence | `/intel target.com` |
 | `/surface` | Map attack surface | `/surface api.target.com` |
 | `/memory` | Save session state | `/memory save` |
-| `/pickup` | Resume session | `/pickup programs/acme/memory.md` |
+| `/pickup` | Resume session | `/pickup programmes/acme/memory.md` |
 
 ## Skills
 
@@ -91,7 +91,7 @@ print(v.is_in_scope('evil.com'))
 # Manage findings
 python3 -c "
 from engine.state import StateManager
-sm = StateManager('programs/acme/state.json')
+sm = StateManager('programmes/acme/state.json')
 state = sm.load()
 print(sm.pickup_briefing(state))
 "
@@ -189,7 +189,7 @@ argus-bb/
 ├── engine/              # Python hunting engine
 ├── scripts/             # Shell automation scripts
 ├── wordlists/           # Attack wordlists
-├── programs/            # Your engagement data (gitignored)
+├── programmes/            # Your engagement data (gitignored)
 │   └── template/        # Copy this for each engagement
 └── reports/             # Your reports (gitignored)
     └── template/        # Finding template
