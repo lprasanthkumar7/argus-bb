@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bug Bounty Hunter Dashboard</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --orange: #d29922;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+    --cyan: #39d353;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', monospace; min-height: 100vh; }
+
+  /* NAV */
+  .nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 24px; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .nav-brand { font-size: 18px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .nav-brand span { color: var(--green); }
+  .nav-links { display: flex; gap: 4px; margin-left: auto; }
+  .nav-btn { background: none; border: 1px solid var(--border); color: var(--text2); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; transition: all .2s; }
+  .nav-btn:hover, .nav-btn.active { background: var(--bg3); color: var(--text); border-color: var(--blue); }
+  .nav-btn.primary { background: var(--green); color: #000; border-color: var(--green); font-weight: 600; }
+  .nav-btn.primary:hover { opacity: .85; }
+
+  /* LAYOUT */
+  .layout { display: flex; min-height: calc(100vh - 56px); }
+  .sidebar { width: 260px; background: var(--bg2); border-right: 1px solid var(--border); padding: 16px 12px; flex-shrink: 0; }
+  .main { flex: 1; padding: 24px; overflow-y: auto; }
+
+  /* SIDEBAR */
+  .sidebar-label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; padding: 8px 8px 4px; }
+  .program-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 2px; display: flex; align-items: center; gap: 10px; transition: background .15s; }
+  .program-item:hover { background: var(--bg3); }
+  .program-item.active { background: var(--bg3); border: 1px solid var(--border); }
+  .program-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .program-dot.inactive { background: var(--text2); }
+  .program-name { font-size: 13px; font-weight: 500; }
+  .program-platform { font-size: 11px; color: var(--text2); }
+
+  /* CARDS */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .card-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .card-value { font-size: 28px; font-weight: 700; }
+  .card-value.green { color: var(--green); }
+  .card-value.orange { color: var(--orange); }
+  .card-value.red { color: var(--red); }
+  .card-value.blue { color: var(--blue); }
+
+  /* SECTION */
+  .section { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+  .section-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 15px; font-weight: 600; }
+  .section-body { padding: 20px; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+  .form-label .req { color: var(--red); }
+  .form-input, .form-select, .form-textarea { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; color: var(--text); font-size: 14px; font-family: inherit; transition: border-color .2s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--blue); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-hint { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-critical { background: rgba(248,81,73,.2); color: #f85149; }
+  .badge-high { background: rgba(210,153,34,.2); color: #d29922; }
+  .badge-medium { background: rgba(88,166,255,.2); color: #58a6ff; }
+  .badge-low { background: rgba(63,185,80,.2); color: #3fb950; }
+  .badge-info { background: rgba(139,148,158,.2); color: #8b949e; }
+
+  /* TABLE */
+  .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .table th { text-align: left; padding: 10px 12px; color: var(--text2); font-weight: 500; border-bottom: 1px solid var(--border); }
+  .table td { padding: 10px 12px; border-bottom: 1px solid rgba(48,54,61,.5); }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: rgba(255,255,255,.02); }
+
+  /* BUTTONS */
+  .btn { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .2s; }
+  .btn-primary { background: var(--green); color: #000; }
+  .btn-primary:hover { opacity: .85; }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--text2); }
+  .btn-danger { background: rgba(248,81,73,.15); color: var(--red); border: 1px solid rgba(248,81,73,.4); }
+  .btn-discord { background: #5865f2; color: #fff; }
+  .btn-discord:hover { background: #4752c4; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ALERT */
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+  .alert-success { background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.3); color: var(--green); }
+  .alert-error { background: rgba(248,81,73,.1); border: 1px solid rgba(248,81,73,.3); color: var(--red); }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 10px 18px; cursor: pointer; font-size: 13px; color: var(--text2); border-bottom: 2px solid transparent; transition: all .2s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-close { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 4px; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text2); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; color: var(--text); margin-bottom: 8px; }
+
+  /* CODE BLOCK */
+  .code-block { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; font-family: 'SF Mono', monospace; font-size: 12px; overflow-x: auto; color: var(--cyan); }
+
+  /* FINDING FORM */
+  .severity-select { display: flex; gap: 8px; flex-wrap: wrap; }
+  .severity-opt { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; font-size: 12px; font-weight: 600; }
+  .severity-opt:hover, .severity-opt.selected { border-color: currentColor; }
+
+  .hidden { display: none !important; }
+  .flex { display: flex; }
+  .gap-8 { gap: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .text-sm { font-size: 13px; }
+  .text-muted { color: var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">🎯 <span>BB</span>Hunter</div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="testDiscord()">🔔 Test Discord</button>
+    <button class="nav-btn active" onclick="showFindingModal()">+ Log Finding</button>
+    <button class="nav-btn primary" onclick="showNewProgramModal()">+ New Program</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Programs</div>
+    <div id="program-list">
+      <div class="text-muted text-sm" style="padding:12px 8px">Loading...</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+    <div class="empty">
+      <div class="empty-icon">🎯</div>
+      <div class="empty-title">Bug Bounty Hunter Dashboard</div>
+      <p class="text-muted">Select a program from the sidebar or create a new one to get started.</p>
+      <br>
+      <button class="btn btn-primary" onclick="showNewProgramModal()">+ Add New Program</button>
+    </div>
+  </main>
+</div>
+
+<!-- NEW PROGRAM MODAL -->
+<div class="modal-overlay hidden" id="new-program-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🎯 New Bug Bounty Program</div>
+      <button class="modal-close" onclick="closeModal('new-program-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-alert"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Program Name <span class="req">*</span></label>
+          <input class="form-input" id="f-name" placeholder="e.g. web.com Bug Bounty">
+          <div class="form-hint">Becomes the folder name automatically</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target URL <span class="req">*</span></label>
+          <input class="form-input" id="f-url" placeholder="https://web.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform</label>
+          <select class="form-select" id="f-platform">
+            <option value="hackerone">HackerOne</option>
+            <option value="bugcrowd">Bugcrowd</option>
+            <option value="intigriti">Intigriti</option>
+            <option value="yeswehack">YesWeHack</option>
+            <option value="private">Private Program</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tech Stack</label>
+          <input class="form-input" id="f-tech" placeholder="React, Node.js, PostgreSQL, AWS">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Min Bounty ($)</label>
+          <input class="form-input" id="f-min" type="number" placeholder="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Bounty ($)</label>
+          <input class="form-input" id="f-max" type="number" placeholder="10000">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">In Scope (one per line) <span class="req">*</span></label>
+          <textarea class="form-textarea" id="f-in-scope" placeholder="*.web.com&#10;api.web.com&#10;app.web.com"></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Out of Scope (one per line)</label>
+          <textarea class="form-textarea" id="f-out-scope" placeholder="blog.web.com&#10;status.web.com"></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Test Accounts</label>
+          <textarea class="form-textarea" id="f-test-accounts" placeholder="user1@test.com / password123&#10;admin@test.com / adminpass&#10;Or: Create accounts yourself at /signup"></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Additional Notes</label>
+          <textarea class="form-textarea" id="f-notes" placeholder="WAF: Cloudflare&#10;Interesting endpoint noticed: /api/export&#10;Previous reports suggest XSS is filtered"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('new-program-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createProgram()">🚀 Create Program</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG FINDING MODAL -->
+<div class="modal-overlay hidden" id="finding-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🐛 Log a Finding</div>
+      <button class="modal-close" onclick="closeModal('finding-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Program <span class="req">*</span></label>
+          <select class="form-select" id="ff-program"></select>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Finding Title <span class="req">*</span></label>
+          <input class="form-input" id="ff-title" placeholder="SSRF in /api/webhook allows access to AWS metadata">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Severity</label>
+          <div class="severity-select" id="severity-select">
+            <div class="severity-opt badge-critical" data-sev="critical" onclick="selectSeverity(this)">🔴 Critical</div>
+            <div class="severity-opt badge-high" data-sev="high" onclick="selectSeverity(this)">🟠 High</div>
+            <div class="severity-opt badge-medium selected" data-sev="medium" onclick="selectSeverity(this)">🟡 Medium</div>
+            <div class="severity-opt badge-low" data-sev="low" onclick="selectSeverity(this)">🔵 Low</div>
+            <div class="severity-opt badge-info" data-sev="info" onclick="selectSeverity(this)">⚪ Info</div>
+          </div>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Vulnerable Endpoint</label>
+          <input class="form-input" id="ff-endpoint" placeholder="https://app.web.com/api/webhook">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="ff-desc" style="min-height:100px" placeholder="The /api/webhook endpoint fetches arbitrary URLs without validation, allowing an attacker to reach internal services..."></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Steps to Reproduce</label>
+          <textarea class="form-textarea" id="ff-steps" style="min-height:100px" placeholder="1. Log in as any user&#10;2. Go to Settings > Webhooks&#10;3. Set URL to http://169.254.169.254/latest/meta-data/&#10;4. Click Test Webhook&#10;5. Response contains AWS metadata"></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Impact</label>
+          <textarea class="form-textarea" id="ff-impact" placeholder="Attacker can retrieve AWS IAM credentials and potentially compromise the entire AWS account"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('finding-modal')">Cancel</button>
+      <button class="btn btn-discord" onclick="logFinding()">📨 Log + Notify Discord</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentProgram = null;
+let programs = [];
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  await loadPrograms();
+}
+
+async function loadPrograms() {
+  try {
+    const r = await fetch('/api/programs');
+    programs = await r.json();
+    renderSidebar();
+  } catch (e) {
+    console.error('Failed to load programs', e);
+  }
+}
+
+function renderSidebar() {
+  const el = document.getElementById('program-list');
+  if (!programs.length) {
+    el.innerHTML = '<div class="text-muted text-sm" style="padding:12px 8px">No programs yet. Create one!</div>';
+    return;
+  }
+  el.innerHTML = programs.map(p => `
+    <div class="program-item ${currentProgram?.slug === p.slug ? 'active' : ''}" onclick="selectProgram('${p.slug}')">
+      <div class="program-dot ${p.status === 'active' ? '' : 'inactive'}"></div>
+      <div>
+        <div class="program-name">${p.name || p.slug}</div>
+        <div class="program-platform">${p.platform || 'Unknown'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function selectProgram(slug) {
+  const r = await fetch('/api/programs/' + slug);
+  currentProgram = await r.json();
+  renderSidebar();
+  renderMain();
+}
+
+function renderMain() {
+  const p = currentProgram;
+  if (!p) return;
+
+  const findings = p.findings || [];
+  const findingsHtml = findings.length
+    ? `<table class="table">
+        <tr><th>Date</th><th>Endpoint</th><th>Type</th><th>Severity</th><th>Status</th><th>Payout</th></tr>
+        ${findings.map(f => `<tr>
+          <td>${f.date || '-'}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${f.endpoint || '-'}</td>
+          <td>${f.type || '-'}</td>
+          <td><span class="badge badge-${(f.severity||'medium').toLowerCase()}">${f.severity || '-'}</span></td>
+          <td>${f.status || '-'}</td>
+          <td>${f.payout || '-'}</td>
+        </tr>`).join('')}
+      </table>`
+    : '<div class="text-muted text-sm">No findings logged yet. Happy hunting! 🎯</div>';
+
+  const hostname = (() => { try { return new URL(p.url||'').hostname } catch { return p.url||'' } })();
+
+  document.getElementById('main-content').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <h1 style="font-size:22px;font-weight:700">${p.name || p.slug}</h1>
+        <div class="text-muted text-sm">${p.url || ''} · ${p.platform || ''} · ${p.bountyRange || ''}</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-secondary btn-sm" onclick="showFindingModal()">+ Log Finding</button>
+        <button class="btn btn-primary btn-sm" onclick="startHunt('${p.slug}', '${hostname}')">▶ Hunt Now</button>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Findings</div>
+        <div class="card-value ${findings.length ? 'orange' : 'green'}">${findings.length}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Bounty Range</div>
+        <div class="card-value blue">${p.bountyRange || 'Unknown'}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Status</div>
+        <div class="card-value green">${(p.status||'active').toUpperCase()}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Platform</div>
+        <div class="card-value" style="font-size:18px">${p.platform || '-'}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">🐛 Findings</div>
+        <button class="btn btn-secondary btn-sm" onclick="showFindingModal()">+ Log Finding</button>
+      </div>
+      <div class="section-body">${findingsHtml}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><div class="section-title">⚡ Quick Start Commands</div></div>
+      <div class="section-body">
+        <div class="text-sm text-muted" style="margin-bottom:12px">Run these in your terminal from the repo root:</div>
+        <div class="code-block" style="margin-bottom:8px"># Step 1: Run recon
+bash tools/recon.sh ${hostname} output/${p.slug}</div>
+        <div class="code-block" style="margin-bottom:8px"># Step 2: Open Claude Code and invoke agent
+cd /path/to/claude-bug-bounty-hunting
+claude
+# Then type: /bb-methodology</div>
+        <div class="code-block"># Step 3: Notify Discord about a finding
+bash tools/notify.sh "${p.slug}" "SSRF Found" "High" "SSRF in /api/webhook"</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><div class="section-title">📋 Scope</div></div>
+      <div class="section-body">
+        <pre style="white-space:pre-wrap;font-size:13px;color:var(--text2)">${p.scope || 'No scope file found'}</pre>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><div class="section-title">🧠 Memory</div></div>
+      <div class="section-body">
+        <pre style="white-space:pre-wrap;font-size:13px;color:var(--text2)">${p.memory || 'Memory file empty'}</pre>
+      </div>
+    </div>
+  `;
+}
+
+// ── PROGRAM CREATION ─────────────────────────────────────────────────────────
+async function createProgram() {
+  const name = document.getElementById('f-name').value.trim();
+  const url = document.getElementById('f-url').value.trim();
+
+  if (!name || !url) {
+    document.getElementById('form-alert').innerHTML = '<div class="alert alert-error">Program name and URL are required.</div>';
+    return;
+  }
+
+  const body = {
+    name, url,
+    platform: document.getElementById('f-platform').value,
+    techStack: document.getElementById('f-tech').value,
+    bountyMin: document.getElementById('f-min').value,
+    bountyMax: document.getElementById('f-max').value,
+    inScope: document.getElementById('f-in-scope').value,
+    outOfScope: document.getElementById('f-out-scope').value,
+    testAccounts: document.getElementById('f-test-accounts').value,
+    notes: document.getElementById('f-notes').value,
+    discordAlerts: true
+  };
+
+  try {
+    const r = await fetch('/api/programs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json();
+
+    if (!r.ok) {
+      document.getElementById('form-alert').innerHTML = `<div class="alert alert-error">${data.error || 'Failed to create program'}</div>`;
+      return;
+    }
+
+    closeModal('new-program-modal');
+    await loadPrograms();
+    await selectProgram(data.slug);
+    showAlert('✅ Program created! Folder structure generated. Discord notified.', 'success');
+  } catch (e) {
+    document.getElementById('form-alert').innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+  }
+}
+
+// ── FINDING LOGGING ───────────────────────────────────────────────────────────
+async function logFinding() {
+  const programSlug = document.getElementById('ff-program').value;
+  const title = document.getElementById('ff-title').value.trim();
+  const severity = document.querySelector('#severity-select .selected')?.dataset?.sev || 'medium';
+
+  if (!programSlug || !title) { alert('Program and title required'); return; }
+
+  const body = {
+    programSlug, title, severity,
+    endpoint: document.getElementById('ff-endpoint').value,
+    description: document.getElementById('ff-desc').value,
+    steps: document.getElementById('ff-steps').value,
+    impact: document.getElementById('ff-impact').value
+  };
+
+  const r = await fetch('/api/findings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+
+  if (r.ok) {
+    closeModal('finding-modal');
+    showAlert('🐛 Finding logged! Discord notified.', 'success');
+    if (currentProgram?.slug === programSlug) await selectProgram(programSlug);
+  } else {
+    alert('Error: ' + (data.error || 'unknown'));
+  }
+}
+
+function selectSeverity(el) {
+  document.querySelectorAll('.severity-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function showNewProgramModal() {
+  document.getElementById('form-alert').innerHTML = '';
+  document.getElementById('new-program-modal').classList.remove('hidden');
+}
+
+function showFindingModal() {
+  const sel = document.getElementById('ff-program');
+  sel.innerHTML = programs.map(p => `<option value="${p.slug}">${p.name || p.slug}</option>`).join('');
+  if (currentProgram) sel.value = currentProgram.slug;
+  document.getElementById('finding-modal').classList.remove('hidden');
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+async function testDiscord() {
+  await fetch('/api/test-discord', { method: 'POST' });
+  showAlert('🔔 Test message sent to Discord!', 'success');
+}
+
+function showAlert(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = 'alert alert-' + type;
+  el.style.cssText = 'position:fixed;top:70px;right:20px;z-index:999;min-width:300px';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function startHunt(slug, hostname) {
+  showAlert('Run in terminal: bash tools/recon.sh ' + hostname + ' then claude → /bb-methodology', 'success');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.add('hidden'); });
+});
+
+init();
+</script>
+</body>
+</html>

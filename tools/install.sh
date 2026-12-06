@@ -1,212 +1,288 @@
 #!/bin/bash
-# ============================================================
-# Claude Bug Bounty System — Tool Installer
-# Run once after cloning the repo
-# Compatible with: Ubuntu/Debian, Kali Linux, Parrot OS
-# ============================================================
+# install.sh - Full professional bug bounty toolkit installer
+# Covers: Recon, Fuzzing, Scanning, Exploitation, Analysis, Reporting
+# Usage: bash tools/install.sh
 
 set -e
-RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 
-info()    { echo -e "${GREEN}[+]${NC} $1"; }
-warn()    { echo -e "${YELLOW}[!]${NC} $1"; }
-error()   { echo -e "${RED}[-]${NC} $1"; }
-section() { echo -e "\n${YELLOW}========== $1 ==========${NC}"; }
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
 
-# ---- Check root / sudo ----
-if [ "$EUID" -ne 0 ]; then
-  warn "Not running as root. Some installs may need sudo."
+ok()   { echo -e "  ${GREEN}[+]${NC} $1"; }
+fail() { echo -e "  ${RED}[-]${NC} $1 (failed - skip)"; }
+info() { echo -e "\n${BLUE}=== $1 ===${NC}"; }
+warn() { echo -e "  ${YELLOW}[!]${NC} $1"; }
+
+echo ""
+echo -e "${GREEN}╔══════════════════════════════════════════════════════╗${NC}"
+echo -e "${GREEN}║     Bug Bounty Hunter - Full Tool Installer          ║${NC}"
+echo -e "${GREEN}║     40+ tools covering the entire attack surface     ║${NC}"
+echo -e "${GREEN}╚══════════════════════════════════════════════════════╝${NC}"
+echo ""
+
+# ── CHECK PREREQUISITES ───────────────────────────────────────────────────────
+info "Checking Prerequisites"
+
+if ! command -v go > /dev/null 2>&1; then
+  fail "Go not found"
+  echo "    Install Go 1.21+ from: https://go.dev/dl/"
+  echo "    Then run this script again."
+  exit 1
 fi
+GO_VERSION=$(go version | awk '{print $3}')
+ok "Go found: $GO_VERSION"
 
-# ---- Directories ----
-TOOLS_DIR="$HOME/tools"
-WORDLISTS_DIR="$HOME/wordlists"
-mkdir -p "$TOOLS_DIR" "$WORDLISTS_DIR"
-
-# ---- System Dependencies ----
-section "System Dependencies"
-apt-get update -qq 2>/dev/null || true
-apt-get install -y -qq \
-  git curl wget python3 python3-pip \
-  nmap masscan dnsutils whois \
-  jq unzip zip build-essential \
-  ruby ruby-dev libcurl4-openssl-dev \
-  libxml2-dev libxslt1-dev zlib1g-dev \
-  2>/dev/null || warn "Some apt packages failed — continuing"
-info "System dependencies done"
-
-# ---- Go Installation ----
-section "Go Language"
-if ! command -v go &>/dev/null; then
-  GO_VERSION="1.22.0"
-  wget -q "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -O /tmp/go.tar.gz
-  tar -C /usr/local -xzf /tmp/go.tar.gz
-  echo 'export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin' >> ~/.bashrc
-  export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin
-  info "Go installed: $(go version)"
+if ! command -v python3 > /dev/null 2>&1; then
+  warn "Python3 not found - some tools may not install"
 else
-  info "Go already installed: $(go version)"
+  ok "Python3 found: $(python3 --version 2>&1)"
 fi
-export PATH=$PATH:$HOME/go/bin
 
-# ---- Go Tools (ProjectDiscovery Suite) ----
-section "ProjectDiscovery Tools"
+if ! command -v pip3 > /dev/null 2>&1; then
+  warn "pip3 not found"
+fi
 
-tools_go=(
-  "github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest"
-  "github.com/projectdiscovery/httpx/cmd/httpx@latest"
-  "github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest"
-  "github.com/projectdiscovery/naabu/v2/cmd/naabu@latest"
-  "github.com/projectdiscovery/katana/cmd/katana@latest"
-  "github.com/projectdiscovery/dnsx/cmd/dnsx@latest"
-  "github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest"
-  "github.com/projectdiscovery/notify/cmd/notify@latest"
-  "github.com/projectdiscovery/uncover/cmd/uncover@latest"
-)
+if ! command -v git > /dev/null 2>&1; then
+  fail "git not found"
+  exit 1
+fi
+ok "git found"
 
-for tool in "${tools_go[@]}"; do
-  name=$(basename ${tool%@*})
-  if command -v "$name" &>/dev/null; then
-    info "$name already installed"
+# ── GO TOOLS: RECONNAISSANCE ─────────────────────────────────────────────────
+info "Recon Tools (Subdomain + HTTP + DNS)"
+
+go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest 2>/dev/null \
+  && ok "subfinder - passive subdomain enumeration" \
+  || fail "subfinder"
+
+go install github.com/projectdiscovery/httpx/cmd/httpx@latest 2>/dev/null \
+  && ok "httpx - HTTP probe, tech detection, screenshots" \
+  || fail "httpx"
+
+go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest 2>/dev/null \
+  && ok "dnsx - DNS resolver and bruteforcer" \
+  || fail "dnsx"
+
+go install github.com/projectdiscovery/naabu/v2/cmd/naabu@latest 2>/dev/null \
+  && ok "naabu - fast port scanner" \
+  || fail "naabu"
+
+go install github.com/tomnomnom/assetfinder@latest 2>/dev/null \
+  && ok "assetfinder - more subdomain sources" \
+  || fail "assetfinder"
+
+go install github.com/tomnomnom/anew@latest 2>/dev/null \
+  && ok "anew - append lines unique to list" \
+  || fail "anew"
+
+go install github.com/hakluke/hakrawler@latest 2>/dev/null \
+  && ok "hakrawler - fast web crawler" \
+  || fail "hakrawler"
+
+go install github.com/lc/subjs@latest 2>/dev/null \
+  && ok "subjs - JS file finder from URLs" \
+  || fail "subjs"
+
+# ── GO TOOLS: CONTENT DISCOVERY ──────────────────────────────────────────────
+info "Content Discovery (Fuzzing + Directory Enumeration)"
+
+go install github.com/ffuf/ffuf/v2@latest 2>/dev/null \
+  && ok "ffuf - fast web fuzzer (directory, param, subdomain)" \
+  || fail "ffuf"
+
+go install github.com/projectdiscovery/katana@latest 2>/dev/null \
+  && ok "katana - next-gen crawler for JS apps" \
+  || fail "katana"
+
+go install github.com/tomnomnom/waybackurls@latest 2>/dev/null \
+  && ok "waybackurls - fetch URLs from Wayback Machine" \
+  || fail "waybackurls"
+
+go install github.com/lc/gau/v2/cmd/gau@latest 2>/dev/null \
+  && ok "gau - get all URLs (Wayback + Common Crawl + OTX)" \
+  || fail "gau"
+
+go install github.com/tomnomnom/gf@latest 2>/dev/null \
+  && ok "gf - grep patterns for interesting params" \
+  || fail "gf"
+
+go install github.com/tomnomnom/unfurl@latest 2>/dev/null \
+  && ok "unfurl - extract fields from URLs" \
+  || fail "unfurl"
+
+go install github.com/tomnomnom/qsreplace@latest 2>/dev/null \
+  && ok "qsreplace - replace query string values" \
+  || fail "qsreplace"
+
+# ── GO TOOLS: SCANNING ───────────────────────────────────────────────────────
+info "Vulnerability Scanning"
+
+go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest 2>/dev/null \
+  && ok "nuclei - template-based vulnerability scanner" \
+  || fail "nuclei"
+
+go install github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest 2>/dev/null \
+  && ok "interactsh - OOB interaction server (like Burp Collaborator)" \
+  || fail "interactsh-client"
+
+go install github.com/hahwul/dalfox/v2@latest 2>/dev/null \
+  && ok "dalfox - XSS scanner" \
+  || fail "dalfox"
+
+go install github.com/ethicalhackingplayground/bxss@latest 2>/dev/null \
+  && ok "bxss - blind XSS injector" \
+  || fail "bxss"
+
+go install github.com/projectdiscovery/pdtm/cmd/pdtm@latest 2>/dev/null \
+  && ok "pdtm - ProjectDiscovery tool manager" \
+  || fail "pdtm"
+
+# ── GO TOOLS: API + ENDPOINT DISCOVERY ───────────────────────────────────────
+info "API Fuzzing + Endpoint Discovery"
+
+go install github.com/assetnote/kiterunner/cmd/kr@latest 2>/dev/null \
+  && ok "kiterunner (kr) - API endpoint discovery" \
+  || fail "kiterunner"
+
+go install github.com/hakluke/hakcheckurl@latest 2>/dev/null \
+  && ok "hakcheckurl - check URL status in bulk" \
+  || fail "hakcheckurl"
+
+go install github.com/projectdiscovery/shuffledns/cmd/shuffledns@latest 2>/dev/null \
+  && ok "shuffledns - DNS bruteforcer using massdns" \
+  || fail "shuffledns"
+
+go install github.com/d3mondev/puredns/v2@latest 2>/dev/null \
+  && ok "puredns - reliable subdomain bruteforcing" \
+  || fail "puredns"
+
+# ── PYTHON TOOLS ─────────────────────────────────────────────────────────────
+info "Python Tools"
+
+if command -v pip3 > /dev/null 2>&1; then
+  PIP="pip3 install --quiet --break-system-packages 2>/dev/null || pip3 install --quiet 2>/dev/null"
+
+  pip3 install sqlmap --quiet --break-system-packages 2>/dev/null \
+    && ok "sqlmap - SQL injection scanner" \
+    || pip3 install sqlmap --quiet 2>/dev/null && ok "sqlmap" || fail "sqlmap"
+
+  pip3 install trufflehog --quiet --break-system-packages 2>/dev/null \
+    && ok "trufflehog - secret scanning" \
+    || fail "trufflehog"
+
+  pip3 install arjun --quiet --break-system-packages 2>/dev/null \
+    && ok "arjun - HTTP parameter discovery" \
+    || fail "arjun"
+
+  pip3 install corsy --quiet --break-system-packages 2>/dev/null \
+    && ok "corsy - CORS misconfiguration scanner" \
+    || fail "corsy"
+
+  pip3 install droopescan --quiet --break-system-packages 2>/dev/null \
+    && ok "droopescan - CMS scanner (Drupal, WordPress)" \
+    || fail "droopescan"
+fi
+
+# ── GIT CLONES ───────────────────────────────────────────────────────────────
+info "Git-cloned Tools"
+
+TOOLS_GIT_DIR="$HOME/tools"
+mkdir -p "$TOOLS_GIT_DIR"
+
+clone_and_install() {
+  local name="$1"
+  local repo="$2"
+  local dir="$TOOLS_GIT_DIR/$name"
+  if [ -d "$dir" ]; then
+    ok "$name (already installed)"
+    return
+  fi
+  if git clone --quiet "$repo" "$dir" 2>/dev/null; then
+    ok "$name"
   else
-    info "Installing $name..."
-    go install "$tool" 2>/dev/null && info "$name ✓" || warn "$name failed"
+    fail "$name"
+  fi
+}
+
+clone_and_install "jwt_tool" "https://github.com/ticarpi/jwt_tool"
+clone_and_install "LinkFinder" "https://github.com/GerbenJavado/LinkFinder"
+clone_and_install "SSRFmap" "https://github.com/swisskyrepo/SSRFmap"
+clone_and_install "tplmap" "https://github.com/epinna/tplmap"
+clone_and_install "CORScanner" "https://github.com/chenjj/CORScanner"
+clone_and_install "ParamSpider" "https://github.com/devanshbatham/ParamSpider"
+clone_and_install "403bypasser" "https://github.com/yunemse48/403bypasser"
+clone_and_install "smuggler" "https://github.com/defparam/smuggler"
+
+# Install LinkFinder deps
+if [ -d "$TOOLS_GIT_DIR/LinkFinder" ] && command -v pip3 > /dev/null; then
+  pip3 install -r "$TOOLS_GIT_DIR/LinkFinder/requirements.txt" --quiet --break-system-packages 2>/dev/null || true
+fi
+
+# ── NUCLEI TEMPLATES ─────────────────────────────────────────────────────────
+info "Nuclei Templates"
+
+if command -v nuclei > /dev/null 2>&1; then
+  nuclei -update-templates -silent 2>/dev/null \
+    && ok "Nuclei templates updated" \
+    || warn "Nuclei template update failed (try manually: nuclei -update-templates)"
+fi
+
+# ── GF PATTERNS ──────────────────────────────────────────────────────────────
+info "GF (grep) Patterns"
+
+if command -v gf > /dev/null 2>&1; then
+  mkdir -p "$HOME/.gf"
+  if git clone --quiet "https://github.com/tomnomnom/gf" /tmp/gf-src 2>/dev/null; then
+    cp /tmp/gf-src/examples/*.json "$HOME/.gf/" 2>/dev/null || true
+    rm -rf /tmp/gf-src
+    ok "GF patterns installed"
+  fi
+
+  # Also get secret patterns
+  if git clone --quiet "https://github.com/1ndianl33t/Gf-Patterns" /tmp/gf-patterns 2>/dev/null; then
+    cp /tmp/gf-patterns/*.json "$HOME/.gf/" 2>/dev/null || true
+    rm -rf /tmp/gf-patterns
+    ok "Secret GF patterns installed"
+  fi
+fi
+
+# ── WORDLISTS ────────────────────────────────────────────────────────────────
+info "Wordlists"
+
+WORDLIST_DIR="$HOME/wordlists"
+mkdir -p "$WORDLIST_DIR"
+
+if [ ! -d "$HOME/tools/SecLists" ]; then
+  warn "SecLists not found. Cloning (large ~1GB, may take time)..."
+  git clone --quiet --depth 1 "https://github.com/danielmiessler/SecLists" "$HOME/tools/SecLists" 2>/dev/null \
+    && ok "SecLists downloaded to ~/tools/SecLists" \
+    || fail "SecLists (clone failed - download manually)"
+else
+  ok "SecLists already present"
+fi
+
+# ── SUMMARY ───────────────────────────────────────────────────────────────────
+echo ""
+echo -e "${GREEN}╔══════════════════════════════════════════════════════╗${NC}"
+echo -e "${GREEN}║                 INSTALL COMPLETE                     ║${NC}"
+echo -e "${GREEN}╚══════════════════════════════════════════════════════╝${NC}"
+echo ""
+echo "Quick verification:"
+for tool in subfinder httpx nuclei ffuf katana dnsx naabu dalfox gau waybackurls; do
+  if command -v "$tool" > /dev/null 2>&1; then
+    echo -e "  ${GREEN}✓${NC} $tool"
+  else
+    echo -e "  ${RED}✗${NC} $tool (not in PATH)"
   fi
 done
-
-# ---- More Go Tools ----
-section "Additional Go Tools"
-extra_go=(
-  "github.com/tomnomnom/assetfinder@latest"
-  "github.com/tomnomnom/waybackurls@latest"
-  "github.com/tomnomnom/anew@latest"
-  "github.com/tomnomnom/gf@latest"
-  "github.com/tomnomnom/qsreplace@latest"
-  "github.com/tomnomnom/unfurl@latest"
-  "github.com/lc/gau/v2/cmd/gau@latest"
-  "github.com/hakluke/hakrawler@latest"
-  "github.com/ffuf/ffuf/v2@latest"
-  "github.com/d3mondev/puredns/v2@latest"
-  "github.com/Emoe/kxss@latest"
-  "github.com/hahwul/dalfox/v2@latest"
-  "github.com/jaeles-project/gospider@latest"
-  "github.com/gwen001/github-subdomains@latest"
-)
-
-for tool in "${extra_go[@]}"; do
-  name=$(basename ${tool%@*})
-  info "Installing $name..."
-  go install "$tool" 2>/dev/null && info "$name ✓" || warn "$name failed"
-done
-
-# ---- Python Tools ----
-section "Python Tools"
-pip3 install -q --upgrade pip 2>/dev/null || true
-pip3 install -q \
-  truffleHog3 \
-  gitleaks \
-  sqlmap \
-  requests \
-  beautifulsoup4 \
-  pyjwt \
-  2>/dev/null || warn "Some pip installs failed"
-
-# LinkFinder
-if [ ! -d "$TOOLS_DIR/LinkFinder" ]; then
-  git clone -q https://github.com/GerbenJavado/LinkFinder.git "$TOOLS_DIR/LinkFinder"
-  pip3 install -q -r "$TOOLS_DIR/LinkFinder/requirements.txt" 2>/dev/null
-  info "LinkFinder ✓"
-fi
-
-# jwt_tool
-if [ ! -d "$TOOLS_DIR/jwt_tool" ]; then
-  git clone -q https://github.com/ticarpi/jwt_tool.git "$TOOLS_DIR/jwt_tool"
-  pip3 install -q termcolor cprint pycryptodome 2>/dev/null
-  chmod +x "$TOOLS_DIR/jwt_tool/jwt_tool.py"
-  ln -sf "$TOOLS_DIR/jwt_tool/jwt_tool.py" /usr/local/bin/jwt_tool 2>/dev/null || true
-  info "jwt_tool ✓"
-fi
-
-# SSRFmap
-if [ ! -d "$TOOLS_DIR/SSRFmap" ]; then
-  git clone -q https://github.com/swisskyrepo/SSRFmap.git "$TOOLS_DIR/SSRFmap"
-  pip3 install -q -r "$TOOLS_DIR/SSRFmap/requirements.txt" 2>/dev/null
-  info "SSRFmap ✓"
-fi
-
-# tplmap (SSTI)
-if [ ! -d "$TOOLS_DIR/tplmap" ]; then
-  git clone -q https://github.com/epinna/tplmap.git "$TOOLS_DIR/tplmap"
-  pip3 install -q -r "$TOOLS_DIR/tplmap/requirements.txt" 2>/dev/null
-  info "tplmap ✓"
-fi
-
-# ---- Ruby Tools ----
-section "Ruby Tools"
-gem install -q wpscan 2>/dev/null || warn "wpscan failed"
-
-# ---- Nuclei Templates ----
-section "Nuclei Templates"
-nuclei -update-templates 2>/dev/null || true
-info "Nuclei templates updated"
-
-# ---- Wordlists ----
-section "Wordlists"
-if [ ! -d "$WORDLISTS_DIR/SecLists" ]; then
-  info "Cloning SecLists (~1GB, this takes a few minutes)..."
-  git clone -q --depth 1 https://github.com/danielmiessler/SecLists.git "$WORDLISTS_DIR/SecLists"
-  info "SecLists ✓"
-else
-  info "SecLists already present"
-fi
-
-if [ ! -d "$WORDLISTS_DIR/OneListForAll" ]; then
-  info "Cloning OneListForAll..."
-  git clone -q --depth 1 https://github.com/six2dez/OneListForAll.git "$WORDLISTS_DIR/OneListForAll"
-  info "OneListForAll ✓"
-fi
-
-# ---- GF Patterns ----
-section "GF Patterns"
-if [ ! -d "$HOME/.gf" ]; then
-  mkdir -p "$HOME/.gf"
-  git clone -q https://github.com/1ndianl33t/Gf-Patterns.git /tmp/gf-patterns
-  cp /tmp/gf-patterns/*.json "$HOME/.gf/" 2>/dev/null || true
-  info "GF patterns installed"
-fi
-
-# ---- Aliases Setup ----
-section "Setting Up Aliases"
-cat >> ~/.bashrc << 'ALIASES'
-
-# ===== Bug Bounty Aliases =====
-alias bbhunt='cd ~/bugbounty && claude'
-alias recon='bash ~/bugbounty/tools/recon.sh'
-alias hunt='bash ~/bugbounty/tools/hunt.sh'
-
-# Quick nuclei
-alias nuclei-critical='nuclei -severity critical,high -t cves/ -t exposures/ -t misconfigurations/'
-alias nuclei-secrets='nuclei -t exposures/tokens/ -t exposures/files/'
-
-# httpx quick
-alias probe='httpx -title -tech-detect -status-code -content-length'
-
-# Interactive tools
-alias jwtd='python3 ~/tools/jwt_tool/jwt_tool.py'
-alias lf='python3 ~/tools/LinkFinder/linkfinder.py'
-alias ssrfmap='python3 ~/tools/SSRFmap/ssrfmap.py'
-alias ssti='python3 ~/tools/tplmap/tplmap.py'
-ALIASES
-
-info "Aliases added to ~/.bashrc"
-
-# ---- Final Summary ----
-section "Installation Complete"
 echo ""
-echo "Tools installed to: $TOOLS_DIR"
-echo "Wordlists at: $WORDLISTS_DIR"
+echo "Git-cloned tools in: $HOME/tools/"
+echo "Wordlists in: $HOME/tools/SecLists/"
 echo ""
-echo "Run: source ~/.bashrc"
-echo "Then: cd ~/bugbounty && bash tools/hunt.sh PROGRAMNAME TARGET.COM"
+echo "Start hunting:"
+echo "  bash tools/recon.sh target.com"
+echo "  claude  (then type /bb-methodology)"
 echo ""
-info "Happy hunting! 🎯"
