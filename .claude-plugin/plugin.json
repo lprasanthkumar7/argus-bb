@@ -1,158 +1,107 @@
 {
   "name": "ARGUS Bug Bounty System",
-  "version": "3.0.0",
-  "description": "AI-powered bug bounty hunting system built for precision \u2014 4 parallel agents, 32 skills, zero false positives, persistent memory, 26 vuln classes including LLM/AI security and WebAuthn bypass",
+  "version": "3.1.0",
+  "description": "AI-powered bug bounty hunting system built for precision — 4 parallel agents, 44 skills, zero false positives, persistent memory, 36 vuln classes including Web3/blockchain, GraphQL, SSTI, prototype pollution, cache poisoning, race conditions, cloud misconfig, and LLM/AI security. Real tool execution via MCP: subfinder, nuclei, sqlmap, dalfox, ffuf, nmap, httpx, katana, trufflehog. 3-gate verification pipeline eliminates false positives.",
   "author": "ARGUS",
-  "homepage": "https://github.com/lprasanthkumar7/argus-bb",
-  "skills_directory": "skills",
-  "commands_directory": "commands",
-  "slash_commands": [
-    {
-      "name": "hunt",
-      "description": "Start a focused hunting session for a specific feature or vulnerability class",
-      "file": "commands/hunt.md"
-    },
-    {
-      "name": "recon",
-      "description": "Run the 3-layer recon pipeline on a target domain",
-      "file": "commands/recon.md"
-    },
-    {
-      "name": "scope",
-      "description": "Define and validate the scope for a bug bounty engagement",
-      "file": "commands/scope.md"
-    },
-    {
-      "name": "report",
-      "description": "Generate a professional vulnerability report",
-      "file": "commands/report.md"
-    },
-    {
-      "name": "chain",
-      "description": "Find and build vulnerability chains for maximum impact",
-      "file": "commands/chain.md"
-    },
-    {
-      "name": "triage",
-      "description": "Triage and validate a potential finding before reporting",
-      "file": "commands/triage.md"
-    },
-    {
-      "name": "intel",
-      "description": "Gather intelligence on a target company and its attack surface",
-      "file": "commands/intel.md"
-    },
-    {
-      "name": "surface",
-      "description": "Map the complete attack surface of a target",
-      "file": "commands/surface.md"
-    },
-    {
-      "name": "memory",
-      "description": "Save and load engagement memory across sessions",
-      "file": "commands/memory.md"
-    },
-    {
-      "name": "pickup",
-      "description": "Pick up a previous engagement session with full context",
-      "file": "commands/pickup.md"
-    }
+  "license": "MIT",
+  "skills": [
+    "skills/hunt/sqli.md",
+    "skills/hunt/xss.md",
+    "skills/hunt/ssrf.md",
+    "skills/hunt/idor.md",
+    "skills/hunt/auth-bypass.md",
+    "skills/hunt/jwt-attacks.md",
+    "skills/hunt/oauth-misconfig.md",
+    "skills/hunt/xxe.md",
+    "skills/hunt/rce.md",
+    "skills/hunt/open-redirect.md",
+    "skills/hunt/cors-misconfig.md",
+    "skills/hunt/file-upload.md",
+    "skills/hunt/path-traversal.md",
+    "skills/hunt/subdomain-takeover.md",
+    "skills/hunt/api-security.md",
+    "skills/hunt/graphql-injection.md",
+    "skills/hunt/ssti.md",
+    "skills/hunt/prototype-pollution.md",
+    "skills/hunt/cache-poisoning.md",
+    "skills/hunt/race-conditions.md",
+    "skills/hunt/cloud-misconfig.md",
+    "skills/hunt/business-logic.md",
+    "skills/hunt/dependency-confusion.md",
+    "skills/hunt/web3-smart-contracts.md",
+    "skills/hunt/llm-prompt-injection.md",
+    "skills/hunt/webauthn-bypass.md",
+    "skills/recon/passive-recon.md",
+    "skills/recon/active-recon.md",
+    "skills/recon/js-analysis.md",
+    "skills/recon/cloud-recon.md",
+    "skills/recon/osint.md",
+    "skills/recon/tech-fingerprint.md",
+    "skills/reporting/h1-report.md",
+    "skills/reporting/bugcrowd-report.md",
+    "skills/reporting/intigriti-report.md",
+    "skills/reporting/immunefi-report.md",
+    "skills/reporting/pentest-report.md",
+    "skills/reporting/executive-summary.md",
+    "skills/enterprise/active-directory.md",
+    "skills/enterprise/azure-ad.md",
+    "skills/enterprise/saml-sso.md",
+    "skills/enterprise/kerberos.md",
+    "skills/enterprise/internal-network.md",
+    "skills/enterprise/supply-chain.md",
+    "skills/enterprise/privilege-escalation.md",
+    "skills/enterprise/lateral-movement.md"
   ],
-  "skill_categories": {
-    "hunt": {
-      "description": "Vulnerability-specific hunting guides",
-      "skills": [
-        "xss",
-        "ssrf",
-        "idor",
-        "sqli",
-        "auth-bypass",
-        "rce",
-        "xxe",
-        "ssti",
-        "lfi",
-        "cors",
-        "csrf",
-        "graphql",
-        "api-testing",
-        "file-upload",
-        "subdomain-takeover",
-        "open-redirect",
-        "host-header",
-        "cache-poisoning",
-        "http-smuggling",
-        "jwt",
-        "websocket",
-        "prototype-pollution",
-        "mass-assignment",
-        "path-traversal",
-        "llm-prompt-injection",
-        "webauthn-bypass"
-      ]
-    },
-    "recon": {
-      "description": "Reconnaissance and attack surface discovery",
-      "skills": [
-        "recon-core",
-        "js-analysis",
-        "secret-scanning",
-        "surface-mapping",
-        "osint",
-        "tech-fingerprint"
-      ]
-    },
-    "methodology": {
-      "description": "Hunting methodology and mindset",
-      "skills": [
-        "bb-methodology",
-        "redteam-mindset"
-      ]
-    },
-    "reporting": {
-      "description": "Report writing and severity calibration",
-      "skills": [
-        "report-writing",
-        "severity-calibration",
-        "triage-validation",
-        "evidence-hygiene",
-        "h1-report",
-        "bugcrowd-report"
-      ]
-    },
-    "enterprise": {
-      "description": "Enterprise target testing",
-      "skills": [
-        "m365-entra",
-        "cloud-iam",
-        "okta",
-        "apk-redteam",
-        "supply-chain",
-        "vcenter",
-        "sharepoint",
-        "enterprise-vpn"
-      ]
-    }
+  "commands": [
+    "commands/hunt.md",
+    "commands/recon.md",
+    "commands/report.md",
+    "commands/verify.md",
+    "commands/scope.md",
+    "commands/triage.md",
+    "commands/chain.md",
+    "commands/tools.md",
+    "commands/web3.md",
+    "commands/patterns.md"
+  ],
+  "mcp": {
+    "server": "argus_mcp_server.py",
+    "tools": [
+      "argus_check_tools",
+      "argus_subfinder",
+      "argus_httpx",
+      "argus_nmap",
+      "argus_nuclei",
+      "argus_sqlmap",
+      "argus_dalfox",
+      "argus_ffuf",
+      "argus_katana",
+      "argus_trufflehog",
+      "argus_full_recon"
+    ]
   },
   "agents": {
-    "directory": "agents",
-    "orchestrator": "agents/orchestrator.py",
-    "cli": "agents/hunt.py",
-    "description": "Multi-agent system: ReconAgent \u2192 VulnHunterAgent (x26 parallel) \u2192 VerifierAgent \u2192 ReporterAgent"
+    "recon": "ReconAgent",
+    "hunt": "VulnHunterAgent",
+    "verify": "VerifierAgent",
+    "report": "ReporterAgent"
   },
-  "engine": {
-    "directory": "engine",
-    "entrypoint": "engine/agent.py",
-    "description": "Python deterministic hunting engine with scope validation, state persistence, and finding verification"
-  },
-  "scripts": {
-    "install": "scripts/install.sh",
-    "recon": "scripts/recon.sh",
-    "secret_scan": "scripts/secret-scan.sh"
-  },
-  "wordlists": {
-    "parameters": "wordlists/parameters.txt",
-    "headers": "wordlists/headers.txt",
-    "paths": "wordlists/paths.txt",
-    "subdomains": "wordlists/subdomains.txt"
-  }
+  "platforms": [
+    "hackerone",
+    "bugcrowd",
+    "intigriti",
+    "immunefi",
+    "yeswehack"
+  ],
+  "vuln_classes": [
+    "SQL Injection", "XSS", "SSRF", "IDOR/BOLA", "Auth Bypass",
+    "JWT Attacks", "OAuth Misconfig", "XXE", "RCE", "Open Redirect",
+    "CORS Misconfig", "File Upload", "Path Traversal", "Subdomain Takeover",
+    "API Security", "GraphQL Injection", "SSTI", "Prototype Pollution",
+    "Cache Poisoning", "Race Conditions", "Cloud Misconfig", "Business Logic",
+    "Dependency Confusion", "Web3/Smart Contracts", "LLM Prompt Injection",
+    "WebAuthn Bypass", "CSRF", "HTTP Request Smuggling", "Deserialization",
+    "CRLF Injection", "Host Header Injection", "Parameter Pollution",
+    "Clickjacking", "LDAP Injection", "NoSQL Injection", "XPATH Injection"
+  ]
 }
