@@ -120,6 +120,52 @@ class ScopeValidator:
         return [url for url in urls if self.is_in_scope(url)[0]]
 
 
+class ScopeGuard:
+    """
+    Scope gate used by the tool-execution layer (engine.tools, argus_mcp_server).
+
+    A thin, bool-returning wrapper around ScopeValidator, constructed directly
+    from domain lists instead of a scope file. Tool runners call it as:
+
+        if not scope.is_in_scope(target):
+            raise OutOfScopeError(...)
+
+    so is_in_scope() returns a plain bool here (ScopeValidator returns a
+    (bool, reason) tuple; use .why() for the reason).
+    """
+
+    def __init__(
+        self,
+        in_scope_domains: Optional[list[str]] = None,
+        out_of_scope_domains: Optional[list[str]] = None,
+    ):
+        self._validator = ScopeValidator()
+        if in_scope_domains:
+            self._validator.add_scope(in_scope_domains)
+        if out_of_scope_domains:
+            self._validator.add_out_of_scope(out_of_scope_domains)
+
+    @property
+    def in_scope_domains(self) -> list[str]:
+        return list(self._validator.in_scope) + list(self._validator.wildcards)
+
+    @property
+    def out_of_scope_domains(self) -> list[str]:
+        return list(self._validator.out_of_scope)
+
+    def is_in_scope(self, target: str) -> bool:
+        """True if target is in scope. Plain bool, for guard checks."""
+        return self._validator.is_in_scope(target)[0]
+
+    def why(self, target: str) -> str:
+        """Human-readable reason for the scope decision."""
+        return self._validator.is_in_scope(target)[1]
+
+    def filter_in_scope(self, targets: list[str]) -> list[str]:
+        """Return only the in-scope targets from a list."""
+        return [t for t in targets if self.is_in_scope(t)]
+
+
 def load_scope_from_json(scope_json: dict) -> ScopeValidator:
     """
     Load scope from a HackerOne-style JSON scope definition.
