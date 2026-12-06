@@ -60,25 +60,40 @@ programmes/
 
 ## Installation
 
-**Prerequisites:** Python 3.10+, [Claude Code](https://claude.com/claude-code), and the hunting toolchain on your `PATH` (see below).
+**Prerequisites:** Python 3.10+, [Claude Code](https://claude.com/claude-code), [Go](https://go.dev/dl/) (for the scanner toolchain), and `git`.
+
+### 1. Clone
 
 ```bash
-# 1. Clone
 git clone https://github.com/lprasanthkumar7/argus-bb
 cd argus-bb
-
-# 2. Python dependencies
-pip install -r requirements.txt        # just the MCP SDK; the orchestrator otherwise uses the stdlib
-
-# 3. Register the MCP tool server with Claude Code
-claude mcp add argus python3 "$(pwd)/argus_mcp_server.py"
-
-# 4. Open Claude Code in the repo and hunt
-claude
-> hunt example.com with scope *.example.com
 ```
 
-**The reconnaissance & scanning toolchain** (ARGUS shells out to these; install what you have, it degrades gracefully when one is missing):
+### 2. Create a virtual environment and install the Python dependency
+
+ARGUS needs the MCP SDK (`mcp>=2.0`). On Debian/Ubuntu and other modern distros, Python is "externally managed" (PEP 668), so install into a venv rather than system-wide:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # your prompt now shows (.venv)
+pip install -r requirements.txt
+```
+
+> Everything else ARGUS imports is in the Python standard library — the venv only carries `mcp`.
+> (If you prefer not to use a venv, `pip install --break-system-packages -r requirements.txt` also works, but a venv is recommended.)
+
+### 3. Install the reconnaissance & scanning toolchain
+
+ARGUS shells out to these — install what you can; it degrades gracefully when one is missing. The easiest route is the bundled installer:
+
+```bash
+bash scripts/install.sh
+source ~/.bashrc                    # pick up newly-installed Go tools on your PATH
+subfinder -version && nuclei -version && httpx -version   # sanity check
+```
+
+<details>
+<summary>Or install them manually</summary>
 
 ```bash
 # Go-based tools (ProjectDiscovery et al.)
@@ -89,10 +104,37 @@ go install github.com/projectdiscovery/katana/cmd/katana@latest
 go install github.com/ffuf/ffuf/v2@latest
 go install github.com/hahwul/dalfox/v2@latest
 
-# Plus: nmap, sqlmap, nikto, amass, trufflehog (via your package manager)
+# Plus, via your package manager:
+sudo apt install -y nmap nikto           # Debian/Ubuntu
+pipx install sqlmap                       # or: sudo apt install sqlmap
+# amass, trufflehog — see each project's install docs
+```
+</details>
+
+### 4. Register ARGUS with Claude Code
+
+Point Claude Code at the server using the **venv's** Python (so it can import `mcp`). Run this from the repo root:
+
+```bash
+claude mcp add argus "$(pwd)/.venv/bin/python" "$(pwd)/argus_mcp_server.py"
+claude mcp list                      # 'argus' should show ✔ Connected
 ```
 
-> A convenience installer lives at [`scripts/install.sh`](scripts/install.sh).
+> `$(pwd)` fills in the absolute path automatically. Because the full path to `.venv/bin/python` is baked in, the server connects whether or not the venv is active in your shell.
+
+### 5. Hunt
+
+```bash
+claude --dangerously-skip-permissions     # lets the autonomous pipeline run without per-step prompts
+```
+
+Then, inside Claude Code, give it a target you're **authorised** to test:
+
+```
+hunt example.com with scope *.example.com, api.example.com — platform hackerone
+```
+
+That's it — ARGUS scaffolds `programmes/example/`, writes the scope, and runs recon → hunters → verifier → reporter, logging verified findings to `programmes/example/report.md` as it goes.
 
 ---
 
